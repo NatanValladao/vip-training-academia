@@ -7,6 +7,7 @@ import {
   buildWhatsAppBookingUrl,
   validateBookingInput,
 } from "../lib/booking";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface BookingModalProps {
   open: boolean;
@@ -33,6 +34,7 @@ export function BookingModal({
   const nameInputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { stopScroll, startScroll } = useSmoothScroll();
 
   useEffect(() => {
     if (open) {
@@ -48,6 +50,7 @@ export function BookingModal({
     openerRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    stopScroll();
 
     const focusTimer = window.setTimeout(() => {
       nameInputRef.current?.focus();
@@ -83,9 +86,10 @@ export function BookingModal({
       window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      startScroll();
       openerRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open, onClose, stopScroll, startScroll]);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -126,6 +130,7 @@ export function BookingModal({
           <motion.div
             key="booking-panel"
             ref={dialogRef}
+            data-lenis-prevent
             role="dialog"
             aria-modal="true"
             aria-labelledby="booking-modal-title"

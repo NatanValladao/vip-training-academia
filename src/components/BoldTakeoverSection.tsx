@@ -1,74 +1,171 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { useRef } from "react";
 import { GYM } from "../data/gym";
+import {
+  ensureGsapRegistered,
+  gsap,
+  isReducedMotionPreferred,
+  useGSAP,
+} from "../lib/gsapSetup";
 
 export function BoldTakeoverSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const shouldReduceMotion = useReducedMotion();
+  const pinStageRef = useRef<HTMLDivElement>(null);
+  const treinoRef = useRef<HTMLSpanElement>(null);
+  const vemRef = useRef<HTMLSpanElement>(null);
+  const forteRef = useRef<HTMLSpanElement>(null);
+  const bleedWrapRef = useRef<HTMLDivElement>(null);
+  const bleedImgRef = useRef<HTMLImageElement>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      if (isReducedMotionPreferred()) return;
 
-  // Non-overlapping vertical stretch windows prevent TREINO and FORTE from colliding mid-scroll.
-  const treinoScaleY = useTransform(scrollYProgress, [0.06, 0.38], [1, 1.32]);
-  const scriptY = useTransform(scrollYProgress, [0.1, 0.56], [10, -14]);
-  const forteScaleY = useTransform(scrollYProgress, [0.52, 0.86], [1.26, 1]);
+      const mm = gsap.matchMedia();
+
+      // Desktop: Phive-style scroll-pinned kinetic stretch & handoff
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          if (
+            !pinStageRef.current ||
+            !treinoRef.current ||
+            !vemRef.current ||
+            !forteRef.current
+          ) {
+            return;
+          }
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: pinStageRef.current,
+              start: "top top",
+              end: "+=140%",
+              scrub: 1.05,
+              pin: true,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          tl.fromTo(
+            treinoRef.current,
+            { scaleY: 1, yPercent: 0, opacity: 1 },
+            {
+              scaleY: 2.05,
+              transformOrigin: "50% 0%",
+              ease: "none",
+              duration: 0.45,
+            },
+            0,
+          )
+            .fromTo(
+              vemRef.current,
+              { yPercent: 18, rotation: -6 },
+              { yPercent: -42, rotation: -2, ease: "none", duration: 0.55 },
+              0,
+            )
+            .to(
+              treinoRef.current,
+              {
+                scaleY: 0.9,
+                yPercent: -35,
+                opacity: 0.08,
+                ease: "none",
+                duration: 0.35,
+              },
+              0.46,
+            )
+            .fromTo(
+              forteRef.current,
+              { yPercent: 34, scaleY: 1.48 },
+              {
+                yPercent: 0,
+                scaleY: 1,
+                transformOrigin: "50% 100%",
+                ease: "none",
+                duration: 0.52,
+              },
+              0.42,
+            );
+        },
+      );
+
+      // Clip-path curtain + subtle scale settle on the dark gym photo bleed
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!bleedWrapRef.current || !bleedImgRef.current) return;
+
+        gsap.fromTo(
+          bleedImgRef.current,
+          { scale: 1.14, yPercent: -6 },
+          {
+            scale: 1,
+            yPercent: 6,
+            ease: "none",
+            scrollTrigger: {
+              trigger: bleedWrapRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.1,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
 
   return (
     <section
       ref={sectionRef}
       aria-label="Treino forte na VIP Training"
-      className="relative overflow-hidden bg-[var(--surface-crimson)] text-[var(--ink-obsidian)]"
+      className="relative overflow-x-clip bg-[var(--surface-crimson)] text-[var(--ink-obsidian)]"
     >
-      {/* Crimson display typography stage */}
+      {/* Crimson display typography stage (pinned on desktop, compact on mobile) */}
       <div
+        ref={pinStageRef}
         data-dock-band="crimson"
-        className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-10 px-4 py-16 sm:min-h-[82svh] sm:justify-between sm:gap-16 sm:px-8 sm:py-24"
+        className="mx-auto flex max-w-[1440px] flex-col items-center justify-center gap-10 px-4 py-16 sm:px-8 lg:min-h-[100svh] lg:justify-between lg:gap-8 lg:py-20"
       >
         <div className="relative flex w-full flex-col items-center">
-          <motion.span
-            style={
-              shouldReduceMotion
-                ? undefined
-                : { scaleY: treinoScaleY, transformOrigin: "50% 0%" }
-            }
-            className="font-display block select-none text-center text-[clamp(5.6rem,22vw,18rem)] font-black leading-[0.78] tracking-[-0.03em] text-[var(--ink-obsidian)]"
+          <span
+            ref={treinoRef}
+            className="font-display block select-none text-center text-[clamp(5.6rem,22vw,18rem)] font-black leading-[0.78] tracking-[-0.03em] text-[var(--ink-obsidian)] will-change-transform"
           >
             TREINO
-          </motion.span>
+          </span>
 
-          <motion.span
-            style={shouldReduceMotion ? undefined : { y: scriptY }}
-            className="font-script pointer-events-none relative z-10 -mt-6 -rotate-6 select-none text-[clamp(3.4rem,11vw,8.5rem)] leading-none text-[var(--ink-primary)] drop-shadow-[0_6px_24px_rgba(9,9,11,0.35)] sm:-mt-12"
+          <span
+            ref={vemRef}
+            className="font-script pointer-events-none relative z-10 -mt-6 -rotate-6 select-none text-[clamp(3.4rem,11vw,8.5rem)] leading-none text-[var(--ink-primary)] drop-shadow-[0_6px_24px_rgba(9,9,11,0.35)] will-change-transform sm:-mt-12"
           >
             Vem
-          </motion.span>
+          </span>
         </div>
 
-        <motion.span
-          style={
-            shouldReduceMotion
-              ? undefined
-              : { scaleY: forteScaleY, transformOrigin: "50% 100%" }
-          }
-          className="font-display block select-none text-center text-[clamp(5.2rem,20vw,16.5rem)] font-black leading-[0.78] tracking-[-0.03em] text-[var(--ink-obsidian)]"
+        <span
+          ref={forteRef}
+          className="font-display block select-none text-center text-[clamp(5.2rem,20vw,16.5rem)] font-black leading-[0.78] tracking-[-0.03em] text-[var(--ink-obsidian)] will-change-transform"
         >
           FORTE
-        </motion.span>
+        </span>
       </div>
 
       {/* Full-bleed dark athletic exit bridges crimson back to obsidian */}
       <div
+        ref={bleedWrapRef}
         data-dock-band="obsidian"
-        className="relative h-[44svh] min-h-[260px] w-full overflow-hidden sm:h-[56svh]"
+        className="relative h-[44svh] min-h-[260px] w-full overflow-hidden sm:h-[58svh]"
       >
         <img
+          ref={bleedImgRef}
           src={GYM.images.takeoverBleed.src}
           alt={GYM.images.takeoverBleed.alt}
           loading="lazy"
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-center will-change-transform"
         />
         <div
           aria-hidden="true"

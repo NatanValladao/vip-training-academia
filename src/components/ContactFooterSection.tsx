@@ -1,6 +1,16 @@
 import { ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
+import { useRef } from "react";
 import { GYM, type SocialBadge } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
+import {
+  ensureGsapRegistered,
+  gsap,
+  isFinePointer,
+  isReducedMotionPreferred,
+  useGSAP,
+} from "../lib/gsapSetup";
+import { KineticButton } from "./KineticButton";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface ContactFooterSectionProps {
   onOpenBooking: () => void;
@@ -9,6 +19,9 @@ export interface ContactFooterSectionProps {
 export function ContactFooterSection({
   onOpenBooking,
 }: ContactFooterSectionProps) {
+  const footerRef = useRef<HTMLElement>(null);
+  const { scrollTo } = useSmoothScroll();
+
   const socialBadges: SocialBadge[] = [
     {
       code: "IG",
@@ -36,8 +49,116 @@ export function ContactFooterSection({
     },
   ];
 
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      if (isReducedMotionPreferred()) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const headline = footerRef.current?.querySelector(".footer-hero-lockup");
+        if (headline) {
+          gsap.fromTo(
+            headline,
+            { y: 36, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: headline,
+                start: "top 85%",
+                once: true,
+              },
+            },
+          );
+        }
+
+        const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
+        if (circles.length > 0) {
+          gsap.fromTo(
+            circles,
+            { y: 34, scale: 0.94, opacity: 0 },
+            {
+              y: 0,
+              scale: 1,
+              opacity: 1,
+              duration: 0.85,
+              stagger: 0.08,
+              ease: "power4.out",
+              clearProps: "scale",
+              scrollTrigger: {
+                trigger: circles[0],
+                start: "top 88%",
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      // Subtle alternating circular depth + magnetic pull on desktop
+      mm.add(
+        "(min-width: 640px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
+          circles.forEach((circle, index) => {
+            const delta = index % 2 === 0 ? -18 : 22;
+            gsap.fromTo(
+              circle,
+              { y: delta },
+              {
+                y: -delta,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: circle,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.15,
+                },
+              },
+            );
+          });
+        },
+      );
+
+      if (isFinePointer()) {
+        const cleanups: Array<() => void> = [];
+        const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
+        circles.forEach((circle) => {
+          const xTo = gsap.quickTo(circle, "x", {
+            duration: 0.4,
+            ease: "power3.out",
+          });
+          const onMove = (event: PointerEvent) => {
+            const rect = circle.getBoundingClientRect();
+            const rawX = (event.clientX - rect.left - rect.width / 2) * 0.14;
+            xTo(Math.max(-10, Math.min(10, rawX)));
+          };
+          const onLeave = () => xTo(0);
+          circle.addEventListener("pointermove", onMove);
+          circle.addEventListener("pointerleave", onLeave);
+          cleanups.push(() => {
+            circle.removeEventListener("pointermove", onMove);
+            circle.removeEventListener("pointerleave", onLeave);
+          });
+        });
+
+        return () => {
+          mm.revert();
+          cleanups.forEach((fn) => fn());
+        };
+      }
+
+      return () => mm.revert();
+    },
+    { scope: footerRef },
+  );
+
   return (
-    <footer id="contato" className="relative">
+    <footer ref={footerRef} id="contato" className="relative">
       {/* Top obsidian utility strip: real Cordeiro address, hours, and WhatsApp */}
       <div
         data-dock-band="obsidian"
@@ -122,7 +243,7 @@ export function ContactFooterSection({
         className="bg-[var(--surface-crimson)] pt-20 pb-32 text-[var(--ink-primary)] sm:pt-28 sm:pb-36"
       >
         <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
-          <div className="flex flex-col items-center text-center">
+          <div className="footer-hero-lockup flex flex-col items-center text-center">
             <div className="relative inline-block">
               <p className="font-display text-[clamp(3.6rem,9.5vw,8.6rem)] font-black leading-[0.84] text-[var(--ink-obsidian)]">
                 # VIP TRAINING CORDEIRO
@@ -132,13 +253,13 @@ export function ContactFooterSection({
               </span>
             </div>
 
-            <button
-              type="button"
+            <KineticButton
               onClick={onOpenBooking}
-              className="pressable mt-12 cursor-pointer rounded-full bg-[var(--surface-obsidian)] px-8 py-4 text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)] hover:bg-[#191920]"
+              magneticStrength={0.16}
+              className="mt-12 cursor-pointer rounded-full bg-[var(--surface-obsidian)] px-8 py-4 text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)] hover:bg-[#191920]"
             >
               Agendar aula grátis
-            </button>
+            </KineticButton>
           </div>
 
           {/* 4 staggered circular photo badges (IG, WA, TF, MAP) */}
@@ -150,7 +271,7 @@ export function ContactFooterSection({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={badge.label}
-                className={`hover-circle-zoom pressable group relative flex aspect-square w-full max-w-[172px] items-center justify-center overflow-hidden rounded-full border-2 border-black/30 bg-[var(--surface-obsidian)] ${
+                className={`footer-social-badge hover-circle-zoom pressable group relative flex aspect-square w-full max-w-[172px] items-center justify-center overflow-hidden rounded-full border-2 border-black/30 bg-[var(--surface-obsidian)] will-change-transform ${
                   index % 2 === 1 ? "sm:mt-10" : ""
                 }`}
               >
@@ -177,9 +298,14 @@ export function ContactFooterSection({
 
           {/* Bottom hairline legal/channel bar with AA-compliant #F4F4F6 text on #D40A18 */}
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-crimson-ink)] pt-6 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-primary)] sm:flex-row">
-            <span>© 2026 {GYM.brandName} · {GYM.city}</span>
+            <span>
+              © 2026 {GYM.brandName} · {GYM.city}
+            </span>
 
-            <nav aria-label="Canais e atalhos" className="flex flex-wrap items-center justify-center gap-5">
+            <nav
+              aria-label="Canais e atalhos"
+              className="flex flex-wrap items-center justify-center gap-5"
+            >
               <a
                 href={GYM.instagramUrl}
                 target="_blank"
@@ -212,7 +338,14 @@ export function ContactFooterSection({
               >
                 Mapa
               </a>
-              <a href="#inicio" className="hover:underline">
+              <a
+                href="#inicio"
+                onClick={(event) => {
+                  event.preventDefault();
+                  scrollTo("#inicio");
+                }}
+                className="hover:underline"
+              >
                 Topo
               </a>
             </nav>

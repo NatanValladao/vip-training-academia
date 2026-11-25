@@ -42,7 +42,6 @@
     background-color: var(--surface-obsidian);
     color: var(--ink-primary);
     font-family: var(--font-body);
-    scroll-behavior: smooth;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
@@ -169,18 +168,55 @@
   animation: marquee-scroll 22s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.roll-label {
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.roll-label-primary,
+.roll-label-clone {
+  transition: transform 340ms var(--ease-out);
+}
+
+.roll-label-clone {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  transform: translate3d(0, 118%, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kinetic-trigger:hover .roll-label-primary {
+    transform: translate3d(0, -118%, 0);
   }
 
+  .kinetic-trigger:hover .roll-label-clone {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.motion-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+@media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
   }
 
+  .kinetic-trigger:hover .roll-label-primary,
+  .kinetic-trigger:hover .roll-label-clone,
   .hover-lift:hover,
   .group:hover .hover-zoom-img,
   .hover-circle-zoom:hover {
     transform: none;
+  }
+
+  .roll-label-clone {
+    display: none;
   }
 }

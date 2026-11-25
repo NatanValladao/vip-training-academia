@@ -5,6 +5,7 @@ import { GYM } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
 import { type BandSurface, resolveDockTheme } from "../lib/dockTheme";
 import { BrandMark } from "./BrandMark";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface FloatingDockProps {
   activeBandSurface: BandSurface;
@@ -28,6 +29,7 @@ export function FloatingDock({
   const drawerRef = useRef<HTMLElement>(null);
   const firstDrawerActionRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const { stopScroll, startScroll, scrollTo } = useSmoothScroll();
 
   const dockSurface = resolveDockTheme(activeBandSurface);
   const isCrimsonDock = dockSurface === "crimson";
@@ -37,6 +39,7 @@ export function FloatingDock({
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    stopScroll();
     firstDrawerActionRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -69,8 +72,9 @@ export function FloatingDock({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
+      startScroll();
     };
-  }, [drawerOpen]);
+  }, [drawerOpen, stopScroll, startScroll]);
 
   const handleOpenBookingFromDrawer = () => {
     // Move focus to the persistent menu trigger before drawer unmounts so BookingModal restores cleanly on close.
@@ -135,7 +139,11 @@ export function FloatingDock({
         <a
           href="#inicio"
           aria-label="Voltar ao início — VIP Training Academia"
-          onClick={() => setDrawerOpen(false)}
+          onClick={(event) => {
+            event.preventDefault();
+            setDrawerOpen(false);
+            scrollTo("#inicio");
+          }}
           className="flex flex-1 items-center justify-center px-3 focus-visible:outline-offset-[-3px]"
         >
           <BrandMark variant={isCrimsonDock ? "monochrome" : "brand"} />
@@ -174,6 +182,7 @@ export function FloatingDock({
               ref={drawerRef}
               key="dock-drawer"
               id="navegacao-principal"
+              data-lenis-prevent
               aria-label="Navegação principal"
               initial={
                 shouldReduceMotion
@@ -222,7 +231,11 @@ export function FloatingDock({
                   <li key={item.href}>
                     <a
                       href={item.href}
-                      onClick={() => setDrawerOpen(false)}
+                      onClick={(event) => {
+                        event.preventDefault();
+                        setDrawerOpen(false);
+                        scrollTo(item.href);
+                      }}
                       className="flex items-center justify-between px-5 py-3.5 font-display text-2xl font-bold tracking-[0.01em] text-[var(--ink-primary)] transition-[color,background-color] duration-150 hover:bg-white/[0.04] hover:text-[var(--accent-crimson)]"
                     >
                       <span>{item.label}</span>

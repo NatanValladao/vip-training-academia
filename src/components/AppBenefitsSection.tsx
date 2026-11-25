@@ -1,6 +1,14 @@
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { useRef } from "react";
 import { GYM } from "../data/gym";
+import {
+  ensureGsapRegistered,
+  gsap,
+  isReducedMotionPreferred,
+  useGSAP,
+} from "../lib/gsapSetup";
 import { BrandMark } from "./BrandMark";
+import { KineticButton } from "./KineticButton";
 
 export interface AppBenefitsSectionProps {
   onOpenBooking: () => void;
@@ -16,8 +24,107 @@ const SAMPLE_WORKOUT = [
 export function AppBenefitsSection({
   onOpenBooking,
 }: AppBenefitsSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      if (isReducedMotionPreferred()) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const copyItems = gsap.utils.toArray<HTMLElement>(".app-copy-reveal");
+        if (copyItems.length > 0) {
+          gsap.fromTo(
+            copyItems,
+            { y: 28, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.9,
+              stagger: 0.08,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top 80%",
+                once: true,
+              },
+            },
+          );
+        }
+
+        const lines = gsap.utils.toArray<SVGLineElement>(".app-tension-line");
+        if (lines.length > 0) {
+          gsap.fromTo(
+            lines,
+            { strokeDasharray: 760, strokeDashoffset: 760 },
+            {
+              strokeDashoffset: 0,
+              duration: 1.15,
+              stagger: 0.14,
+              ease: "power3.out",
+              scrollTrigger: {
+                trigger: ".app-plinth",
+                start: "top 82%",
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const phone = sectionRef.current?.querySelector(".app-phone-card");
+          const backdrop = sectionRef.current?.querySelector(".app-bg-img");
+
+          if (phone) {
+            gsap.fromTo(
+              phone,
+              { y: 28 },
+              {
+                y: -26,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: ".app-plinth",
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.1,
+                },
+              },
+            );
+          }
+
+          if (backdrop) {
+            gsap.fromTo(
+              backdrop,
+              { yPercent: -6, scale: 1.08 },
+              {
+                yPercent: 6,
+                scale: 1.08,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: ".app-plinth",
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.2,
+                },
+              },
+            );
+          }
+        },
+      );
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="app"
       data-dock-band="obsidian"
       aria-labelledby="app-heading"
@@ -32,19 +139,19 @@ export function AppBenefitsSection({
         <div className="lg:col-span-5">
           <h2
             id="app-heading"
-            className="font-display text-[clamp(3.8rem,7.8vw,6.8rem)] font-black leading-[0.86] text-[var(--accent-crimson)]"
+            className="app-copy-reveal font-display text-[clamp(3.8rem,7.8vw,6.8rem)] font-black leading-[0.86] text-[var(--accent-crimson)]"
           >
             SEU TREINO NO CELULAR
           </h2>
 
-          <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+          <p className="app-copy-reveal mt-6 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)]">
             Sua ficha, o registro de cargas e o histórico de presença ficam
             reunidos no aplicativo Tecnofit. Você acompanha a evolução semanal
             direto no bolso e agenda a aula experimental em poucos toques.
           </p>
 
           {/* Corporate wellness benefits */}
-          <div className="mt-8 border-y border-[var(--border-hairline)] py-5">
+          <div className="app-copy-reveal mt-8 border-y border-[var(--border-hairline)] py-5">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
               Benefícios corporativos aceitos
             </p>
@@ -64,14 +171,13 @@ export function AppBenefitsSection({
             </div>
           </div>
 
-          <div className="mt-9 flex flex-wrap items-center gap-5">
-            <button
-              type="button"
+          <div className="app-copy-reveal mt-9 flex flex-wrap items-center gap-5">
+            <KineticButton
               onClick={onOpenBooking}
-              className="pressable cursor-pointer rounded-full bg-[var(--surface-crimson)] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
+              className="cursor-pointer rounded-full bg-[var(--surface-crimson)] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
             >
               Agendar Aula Experimental
-            </button>
+            </KineticButton>
 
             <a
               href={GYM.tecnofitUrl}
@@ -87,26 +193,27 @@ export function AppBenefitsSection({
 
         {/* Right sculptural dark backdrop + Tecnofit smartphone UI plinth */}
         <div className="relative lg:col-span-7">
-          <div className="relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 lg:p-12">
+          <div className="app-plinth relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 lg:p-12">
             <img
               src={GYM.images.appBackdrop.src}
               alt={GYM.images.appBackdrop.alt}
               loading="lazy"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+              className="app-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 will-change-transform"
             />
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--surface-obsidian)]/90 via-[var(--surface-obsidian)]/55 to-[var(--surface-crimson-deep)]/25"
             />
 
-            {/* Subtle crimson tension lines echoing Phive's graphic still-life */}
+            {/* Crimson tension lines drawing on scroll (echoing Phive's taut yellow cords) */}
             <svg
               aria-hidden="true"
               viewBox="0 0 600 420"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-80"
               preserveAspectRatio="none"
             >
               <line
+                className="app-tension-line"
                 x1="-20"
                 y1="95"
                 x2="620"
@@ -115,6 +222,7 @@ export function AppBenefitsSection({
                 strokeWidth="2"
               />
               <line
+                className="app-tension-line"
                 x1="-20"
                 y1="330"
                 x2="620"
@@ -126,7 +234,7 @@ export function AppBenefitsSection({
             </svg>
 
             {/* Realistic dark-mode smartphone showcase */}
-            <div className="relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)]">
+            <div className="app-phone-card relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)] will-change-transform">
               <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
                 <BrandMark variant="brand" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
@@ -167,7 +275,7 @@ export function AppBenefitsSection({
               <div className="mt-4 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
                 <span>Próxima aula experimental</span>
                 <span className="tabular-nums font-bold text-[var(--ink-primary)]">
-                  Seg a Sáb · 06h–21h
+                  Seg–Qui 06h–21h · Sáb 08h–12h
                 </span>
               </div>
             </div>

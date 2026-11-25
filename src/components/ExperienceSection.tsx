@@ -1,6 +1,14 @@
 import { ArrowUpRight } from "lucide-react";
+import { useRef } from "react";
 import { GYM } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
+import {
+  ensureGsapRegistered,
+  gsap,
+  isReducedMotionPreferred,
+  useGSAP,
+} from "../lib/gsapSetup";
+import { KineticButton } from "./KineticButton";
 
 export interface ExperienceSectionProps {
   onOpenBooking: () => void;
@@ -15,9 +23,145 @@ const DESKTOP_GRID_PLACEMENTS = [
   "lg:col-start-8 lg:col-span-3 lg:row-start-3 lg:mt-12 aspect-[3/4]",
 ] as const;
 
+const PARALLAX_OFFSETS = [-44, 52, -58, 42, -48, 56] as const;
+
 export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      if (isReducedMotionPreferred()) return;
+
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const statement = sectionRef.current?.querySelector(".exp-statement");
+        if (statement) {
+          gsap.fromTo(
+            statement,
+            { y: 34, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: statement,
+                start: "top 86%",
+                once: true,
+              },
+            },
+          );
+        }
+
+        const lockup = sectionRef.current?.querySelector(".exp-lockup");
+        if (lockup) {
+          gsap.fromTo(
+            lockup,
+            { y: 30, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: "power4.out",
+              scrollTrigger: {
+                trigger: lockup,
+                start: "top 84%",
+                once: true,
+              },
+            },
+          );
+        }
+
+        // Phive-style clip-path curtain reveal + inner image zoom settle
+        const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
+        figures.forEach((figure) => {
+          const img = figure.querySelector("img");
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: figure,
+              start: "top 88%",
+              once: true,
+            },
+          });
+
+          tl.fromTo(
+            figure,
+            { clipPath: "inset(0 0 100% 0)" },
+            {
+              clipPath: "inset(0 0 0% 0)",
+              duration: 1.05,
+              ease: "power4.out",
+              clearProps: "clipPath",
+            },
+          );
+
+          if (img) {
+            tl.fromTo(
+              img,
+              { scale: 1.12 },
+              { scale: 1, duration: 1.15, ease: "power3.out" },
+              0,
+            );
+          }
+        });
+
+        const pillars = gsap.utils.toArray<HTMLElement>(".exp-pillar-item");
+        if (pillars.length > 0) {
+          gsap.fromTo(
+            pillars,
+            { y: 22, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.75,
+              ease: "power3.out",
+              stagger: 0.075,
+              scrollTrigger: {
+                trigger: pillars[0],
+                start: "top 88%",
+                once: true,
+              },
+            },
+          );
+        }
+      });
+
+      // Desktop-only multi-speed sparse photo parallax (Phive Clubs signature depth)
+      mm.add(
+        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
+          figures.forEach((figure, index) => {
+            const offset = PARALLAX_OFFSETS[index] ?? 40;
+            gsap.fromTo(
+              figure,
+              { y: offset },
+              {
+                y: -offset,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: figure,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.15,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          });
+        },
+      );
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
   return (
     <section
+      ref={sectionRef}
       id="experiencia"
       data-dock-band="obsidian"
       aria-labelledby="experiencia-heading"
@@ -25,7 +169,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
     >
       {/* Opening bold editorial statement */}
       <div className="mx-auto max-w-4xl px-5 text-center sm:px-8">
-        <p className="text-balance text-lg font-semibold uppercase leading-snug tracking-[0.04em] text-[var(--accent-crimson)] sm:text-2xl">
+        <p className="exp-statement text-balance text-lg font-semibold uppercase leading-snug tracking-[0.04em] text-[var(--accent-crimson)] sm:text-2xl">
           Nova gestão em Cordeiro. Acompanhamento de perto em cada série, do
           primeiro treino à evolução real.
         </p>
@@ -34,7 +178,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
       {/* Sparse asymmetrical 10-column editorial photo grid + sticky center lockup */}
       <div className="relative mx-auto mt-16 max-w-[1440px] px-5 sm:mt-24 sm:px-8">
         {/* Sticky center lockup on desktop with obsidian backdrop protection against scrolling photos */}
-        <div className="relative z-20 mx-auto max-w-xl py-6 text-center lg:sticky lg:top-[22vh] lg:bg-[var(--surface-obsidian)]/90 lg:px-8 lg:py-8">
+        <div className="exp-lockup relative z-20 mx-auto max-w-xl py-6 text-center lg:sticky lg:top-[22vh] lg:bg-[var(--surface-obsidian)]/90 lg:px-8 lg:py-8">
           <div className="relative inline-block">
             <h2
               id="experiencia-heading"
@@ -54,23 +198,21 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
+            <KineticButton
               onClick={onOpenBooking}
-              className="pressable cursor-pointer rounded-full bg-[var(--surface-crimson)] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
+              className="cursor-pointer rounded-full bg-[var(--surface-crimson)] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
             >
               Agendar Aula Experimental
-            </button>
+            </KineticButton>
 
-            <a
+            <KineticButton
               href={buildDirectWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pressable inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[var(--surface-obsidian)]/85 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:border-white hover:bg-white hover:text-[var(--ink-obsidian)]"
+              external
+              icon={<ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
+              className="inline-flex items-center rounded-full border border-white/30 bg-[var(--surface-obsidian)]/85 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:border-white hover:bg-white hover:text-[var(--ink-obsidian)]"
             >
-              <span>Falar no WhatsApp</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+              Falar no WhatsApp
+            </KineticButton>
           </div>
         </div>
 
@@ -79,7 +221,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           {GYM.images.experience.map((photo, index) => (
             <figure
               key={photo.src}
-              className={`group overflow-hidden bg-[var(--surface-elevated)] ${
+              className={`exp-photo-frame group overflow-hidden bg-[var(--surface-elevated)] will-change-transform ${
                 DESKTOP_GRID_PLACEMENTS[index] ?? "aspect-[4/5]"
               } ${index % 2 === 1 ? "mt-6 lg:mt-0" : ""}`}
             >
@@ -100,7 +242,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           {GYM.pillars.map((pillar) => (
             <li
               key={pillar}
-              className="flex items-center justify-center px-5 py-6 text-center sm:border-b sm:border-[var(--border-hairline)] lg:border-b-0"
+              className="exp-pillar-item flex items-center justify-center px-5 py-6 text-center sm:border-b sm:border-[var(--border-hairline)] lg:border-b-0"
             >
               <span className="font-display text-2xl font-extrabold leading-none tracking-[0.01em] text-[var(--ink-primary)]">
                 {pillar}

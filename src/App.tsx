@@ -7,7 +7,10 @@ import { ExperienceSection } from "./components/ExperienceSection";
 import { FloatingDock } from "./components/FloatingDock";
 import { HeroSection } from "./components/HeroSection";
 import { ModalidadesSection } from "./components/ModalidadesSection";
+import { PreloaderCurtain } from "./components/PreloaderCurtain";
+import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
 import { type ModalidadeId } from "./data/gym";
+import { isReducedMotionPreferred } from "./lib/gsapSetup";
 import { type BandSurface } from "./lib/dockTheme";
 
 export function App() {
@@ -16,6 +19,9 @@ export function App() {
     useState<ModalidadeId>("personalizado");
   const [activeBandSurface, setActiveBandSurface] =
     useState<BandSurface>("obsidian");
+  const [introReady, setIntroReady] = useState(() =>
+    isReducedMotionPreferred(),
+  );
 
   const openBooking = useCallback((modalidadeId?: ModalidadeId) => {
     if (modalidadeId) {
@@ -70,34 +76,41 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[var(--surface-obsidian)] text-[var(--ink-primary)]">
-      <a
-        href="#conteudo"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--surface-crimson)] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.1em] focus:text-[var(--ink-primary)]"
-      >
-        Pular para o conteúdo
-      </a>
+    <SmoothScrollProvider>
+      <div className="min-h-screen bg-[var(--surface-obsidian)] text-[var(--ink-primary)]">
+        <PreloaderCurtain onComplete={() => setIntroReady(true)} />
 
-      <main id="conteudo">
-        <HeroSection onOpenBooking={() => openBooking()} />
-        <ExperienceSection onOpenBooking={() => openBooking()} />
-        <BoldTakeoverSection />
-        <ModalidadesSection onSelectModalidade={(id) => openBooking(id)} />
-        <AppBenefitsSection onOpenBooking={() => openBooking()} />
-      </main>
+        <a
+          href="#conteudo"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--surface-crimson)] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.1em] focus:text-[var(--ink-primary)]"
+        >
+          Pular para o conteúdo
+        </a>
 
-      <ContactFooterSection onOpenBooking={() => openBooking()} />
+        <main id="conteudo">
+          <HeroSection
+            ready={introReady}
+            onOpenBooking={() => openBooking()}
+          />
+          <ExperienceSection onOpenBooking={() => openBooking()} />
+          <BoldTakeoverSection />
+          <ModalidadesSection onSelectModalidade={(id) => openBooking(id)} />
+          <AppBenefitsSection onOpenBooking={() => openBooking()} />
+        </main>
 
-      <FloatingDock
-        activeBandSurface={activeBandSurface}
-        onOpenBooking={() => openBooking()}
-      />
+        <ContactFooterSection onOpenBooking={() => openBooking()} />
 
-      <BookingModal
-        open={bookingOpen}
-        initialModalidade={selectedModalidade}
-        onClose={closeBooking}
-      />
-    </div>
+        <FloatingDock
+          activeBandSurface={activeBandSurface}
+          onOpenBooking={() => openBooking()}
+        />
+
+        <BookingModal
+          open={bookingOpen}
+          initialModalidade={selectedModalidade}
+          onClose={closeBooking}
+        />
+      </div>
+    </SmoothScrollProvider>
   );
 }

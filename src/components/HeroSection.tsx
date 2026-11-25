@@ -1,19 +1,33 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GYM } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
+import {
+  ensureGsapRegistered,
+  gsap,
+  isReducedMotionPreferred,
+  useGSAP,
+} from "../lib/gsapSetup";
+import { KineticButton } from "./KineticButton";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface HeroSectionProps {
   onOpenBooking: () => void;
+  ready?: boolean;
 }
 
 const RIBBON_TEXT = "TREINE TODO DIA · CORDEIRO RJ · VIP TRAINING · ";
+const HERO_LINES = ["SUA MELHOR", "VERSÃO", "COMEÇA AQUI"] as const;
 
-export function HeroSection({ onOpenBooking }: HeroSectionProps) {
+export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
   const [paused, setPaused] = useState(false);
   const shouldReduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const mediaParallaxRef = useRef<HTMLDivElement>(null);
+  const ribbonTrackRef = useRef<HTMLDivElement>(null);
+  const { velocityRef } = useSmoothScroll();
 
   useEffect(() => {
     if (paused || shouldReduceMotion) return;
@@ -23,21 +37,129 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
     return () => window.clearInterval(timer);
   }, [paused, shouldReduceMotion]);
 
+  // Choreographed Hero entrance + scroll media depth parallax
+  useGSAP(
+    () => {
+      ensureGsapRegistered();
+      if (!ready || isReducedMotionPreferred()) return;
+
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        if (mediaParallaxRef.current) {
+          gsap.fromTo(
+            mediaParallaxRef.current,
+            { scale: 1.09 },
+            { scale: 1, duration: 1.25, ease: "power3.out" },
+          );
+
+          gsap.to(mediaParallaxRef.current, {
+            yPercent: 12,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: 1,
+            },
+          });
+        }
+
+        const lines = sectionRef.current?.querySelectorAll(".hero-line-inner");
+        if (lines && lines.length > 0) {
+          gsap.fromTo(
+            lines,
+            { yPercent: 108, opacity: 0.01 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.95,
+              ease: "power4.out",
+              stagger: 0.095,
+              clearProps: "transform",
+            },
+          );
+        }
+
+        const supports = sectionRef.current?.querySelectorAll(".hero-support");
+        if (supports && supports.length > 0) {
+          gsap.fromTo(
+            supports,
+            { y: 22, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.85,
+              ease: "power3.out",
+              stagger: 0.08,
+              delay: 0.24,
+              clearProps: "transform",
+            },
+          );
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef, dependencies: [ready] },
+  );
+
+  // Velocity-reactive GSAP infinite ticker ribbon on Slide 2
+  useEffect(() => {
+    if (activeSlide !== 1 || isReducedMotionPreferred()) return;
+    const track = ribbonTrackRef.current;
+    if (!track) return;
+
+    ensureGsapRegistered();
+    const marqueeTween = gsap.to(track, {
+      xPercent: -50,
+      duration: 20,
+      repeat: -1,
+      ease: "none",
+    });
+
+    const scaleTo = gsap.quickTo(marqueeTween, "timeScale", {
+      duration: 0.45,
+      ease: "power3.out",
+    });
+
+    const syncVelocity = () => {
+      const v = velocityRef.current;
+      const boost = Math.max(-2.2, Math.min(2.2, v * 0.08));
+      scaleTo(1 + boost);
+    };
+
+    gsap.ticker.add(syncVelocity);
+
+    return () => {
+      gsap.ticker.remove(syncVelocity);
+      marqueeTween.kill();
+      gsap.set(track, { clearProps: "transform" });
+    };
+  }, [activeSlide, velocityRef]);
+
   const activePhoto = GYM.images.hero[activeSlide];
 
   return (
     <section
+      ref={sectionRef}
       id="inicio"
       data-dock-band="obsidian"
       aria-label="Apresentação VIP Training Academia"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setPaused(false);
+        }
+      }}
       className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[var(--surface-obsidian)] pb-28 pt-16"
     >
-      {/* Full-bleed dark editorial photography background */}
-      <div className="pointer-events-none absolute inset-0">
+      {/* Full-bleed dark editorial photography background with GSAP scroll depth */}
+      <div
+        ref={mediaParallaxRef}
+        className="pointer-events-none absolute inset-0 will-change-transform"
+      >
         <AnimatePresence mode="sync" initial={false}>
           <motion.img
             key={activePhoto.src}
@@ -45,8 +167,11 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
             alt={activePhoto.alt}
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0 }}
-            transition={{ duration: 0.65, ease: [0.23, 1, 0.32, 1] }}
+            exit={{ opacity: 0 }}
+            transition={{
+              duration: shouldReduceMotion ? 0.15 : 0.65,
+              ease: [0.23, 1, 0.32, 1],
+            }}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
         </AnimatePresence>
@@ -65,23 +190,32 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
       {/* Foreground slide content */}
       {activeSlide === 0 ? (
         <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8">
-          <h1 className="font-display max-w-[14ch] text-balance text-[clamp(4rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]">
-            SUA MELHOR VERSÃO COMEÇA AQUI
+          <h1
+            aria-label="SUA MELHOR VERSÃO COMEÇA AQUI"
+            className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(4rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]"
+          >
+            {HERO_LINES.map((line) => (
+              <span key={line} className="motion-mask block">
+                <span className="hero-line-inner block will-change-transform">
+                  {line}
+                </span>
+              </span>
+            ))}
           </h1>
 
-          <p className="mt-6 max-w-xl text-sm font-medium tracking-[0.03em] text-[var(--ink-primary)]/90 sm:text-base">
+          <p className="hero-support mt-6 max-w-xl text-sm font-medium tracking-[0.03em] text-[var(--ink-primary)]/90 sm:text-base">
             Treinamento personalizado, musculação e funcional em {GYM.city} · Seg
             a Sáb
           </p>
 
-          <div className="mt-10 flex flex-col items-center gap-5">
-            <button
-              type="button"
+          <div className="hero-support mt-10 flex flex-col items-center gap-5">
+            <KineticButton
               onClick={onOpenBooking}
-              className="pressable cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/45 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)] sm:px-12 sm:py-6"
+              magneticStrength={0.18}
+              className="cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/45 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)] sm:px-12 sm:py-6"
             >
               Agendar aula grátis
-            </button>
+            </KineticButton>
 
             <a
               href={buildDirectWhatsAppUrl()}
@@ -102,12 +236,12 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
             VIP Training Academia — Treine todo dia em Cordeiro, RJ
           </h1>
 
-          {/* Signature crimson kinetic ticker ribbon */}
-          <div
-            aria-label="Treine todo dia em Cordeiro, RJ"
-            className="w-full overflow-hidden border-y border-black/25 bg-[var(--surface-crimson)] py-3.5 text-[var(--ink-obsidian)] sm:py-5"
-          >
-            <div className="marquee-track">
+          {/* Signature crimson velocity-reactive kinetic ticker ribbon */}
+          <div className="w-full overflow-hidden border-y border-black/25 bg-[var(--surface-crimson)] py-3.5 text-[var(--ink-obsidian)] sm:py-5">
+            <div
+              ref={ribbonTrackRef}
+              className="flex w-max will-change-transform"
+            >
               <div className="flex shrink-0 items-center">
                 {Array.from({ length: 4 }).map((_, index) => (
                   <span
@@ -142,13 +276,13 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
               </p>
             </div>
 
-            <button
-              type="button"
+            <KineticButton
               onClick={onOpenBooking}
-              className="pressable shrink-0 cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/60 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)]"
+              magneticStrength={0.18}
+              className="shrink-0 cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/60 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)]"
             >
               Agendar aula grátis
-            </button>
+            </KineticButton>
           </div>
         </div>
       )}
@@ -168,7 +302,7 @@ export function HeroSection({ onOpenBooking }: HeroSectionProps) {
               aria-label={`Slide ${slideIndex + 1}`}
               aria-pressed={isActive}
               onClick={() => setActiveSlide(slideIndex)}
-              className="group cursor-pointer py-3"
+              className="group cursor-pointer py-4"
             >
               <span
                 className={`block h-[3px] w-14 transition-[background-color,transform] duration-200 ease-[var(--ease-out)] sm:w-20 ${
