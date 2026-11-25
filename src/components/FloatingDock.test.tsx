@@ -88,4 +88,51 @@ describe("FloatingDock and dockTheme", () => {
     await user.click(screen.getByRole("button", { name: /^agendar$/i }));
     expect(onOpenBooking).toHaveBeenCalledTimes(2);
   });
+
+  test("navigates into Phive-style second-level Modalidades submenu, returns via Voltar, and selects a modalidade", async () => {
+    const user = userEvent.setup();
+    const onSelectModalidade = vi.fn();
+    render(
+      <FloatingDock
+        activeBandSurface="obsidian"
+        onOpenBooking={vi.fn()}
+        onSelectModalidade={onSelectModalidade}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /abrir menu/i }));
+    await user.click(
+      screen.getByRole("button", { name: /ver modalidades no menu/i }),
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /musculação/i }),
+      ).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: /voltar/i }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /ver modalidades no menu/i }),
+      ).toBeInTheDocument();
+    });
+
+    await user.click(
+      screen.getByRole("button", { name: /ver modalidades no menu/i }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: /musculação/i }),
+      ).toBeInTheDocument();
+    });
+    await user.click(screen.getByRole("button", { name: /musculação/i }));
+
+    expect(onSelectModalidade).toHaveBeenCalledWith("musculacao");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("navigation", { name: /navegação principal/i }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

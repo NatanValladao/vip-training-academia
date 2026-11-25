@@ -16,6 +16,10 @@ describe("BoldTakeoverSection and ModalidadesSection", () => {
     expect(screen.getByText("TREINO")).toBeInTheDocument();
     expect(screen.getByText("Vem")).toBeInTheDocument();
     expect(screen.getByText("FORTE")).toBeInTheDocument();
+
+    const particlesSvg = screen.getByTestId("impact-particles-svg");
+    expect(particlesSvg).toHaveAttribute("aria-hidden", "true");
+    expect(particlesSvg.querySelectorAll(".impact-particle").length).toBe(22);
   });
 
   test("renders all 4 glossary Modalidades as semantic articles with h3 headings and calls onSelectModalidade", async () => {

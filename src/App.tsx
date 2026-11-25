@@ -101,6 +101,7 @@ export function App() {
         <FloatingDock
           activeBandSurface={activeBandSurface}
           onOpenBooking={() => openBooking()}
+          onSelectModalidade={(id) => openBooking(id)}
         />
 
         <BookingModal
