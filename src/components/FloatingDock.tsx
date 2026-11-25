@@ -21,16 +21,16 @@ const NAV_LINKS = [
   { href: "#contato", label: "Localização & Horários" },
 ] as const;
 
-// Phive menu-grid exponential ease-out & symmetric retract curves
+// Fast exponential ease-out on open & immediate ease-out on close (zero anticipation lag)
 const EASE_EXPO_OUT: [number, number, number, number] = [0.19, 1, 0.22, 1];
-const EASE_RETRACT: [number, number, number, number] = [0.77, 0, 0.175, 1];
+const EASE_SNAP_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
 
-// 8 stacked cells top-to-bottom; bottom-most row closest to dock animates first
+// 8 stacked cells top-to-bottom; bottom-most row closest to dock animates immediately
 const TOTAL_STACK_ROWS = 8;
 
 function bottomUpDelay(rowIndex: number, reduce: boolean): number {
   if (reduce) return 0;
-  return 0.055 + (TOTAL_STACK_ROWS - 1 - rowIndex) * 0.036;
+  return (TOTAL_STACK_ROWS - 1 - rowIndex) * 0.015;
 }
 
 export function FloatingDock({
@@ -136,18 +136,18 @@ export function FloatingDock({
 
   const textMaskTransition = (rowIndex: number) =>
     shouldReduceMotion
-      ? { duration: 0.14 }
+      ? { duration: 0.12 }
       : {
-          duration: 0.44,
+          duration: 0.2,
           delay: bottomUpDelay(rowIndex, false),
           ease: EASE_EXPO_OUT,
         };
 
   const dividerTransition = (rowIndex: number) =>
     shouldReduceMotion
-      ? { duration: 0.12 }
+      ? { duration: 0.1 }
       : {
-          duration: 0.36,
+          duration: 0.18,
           delay: bottomUpDelay(rowIndex, false),
           ease: EASE_EXPO_OUT,
         };
@@ -158,23 +158,10 @@ export function FloatingDock({
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
       {/* Dock sits first in DOM order so Tab naturally flows forward into the opened drawer */}
-      <motion.div
+      <div
         data-testid="floating-dock"
         data-dock-surface={dockSurface}
-        initial={false}
-        animate={
-          shouldReduceMotion
-            ? { scaleY: 1 }
-            : drawerOpen
-              ? { scaleY: [1, 0.91, 1.03, 1] }
-              : { scaleY: [1, 0.95, 1] }
-        }
-        transition={{
-          duration: shouldReduceMotion ? 0 : drawerOpen ? 0.36 : 0.24,
-          ease: EASE_EXPO_OUT,
-        }}
-        style={{ transformOrigin: "50% 100%" }}
-        className={`relative z-10 flex h-[54px] w-full max-w-[340px] items-stretch border shadow-[0_14px_36px_rgba(0,0,0,0.55)] transition-[background-color,color,border-color] duration-250 ease-[var(--ease-expo-out)] pointer-events-auto ${
+        className={`relative z-10 flex h-[54px] w-full max-w-[340px] items-stretch border shadow-[0_14px_36px_rgba(0,0,0,0.55)] transition-[background-color,color,border-color] duration-150 ease-[var(--ease-expo-out)] pointer-events-auto ${
           renderCrimsonBar
             ? "border-white/15 bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
             : "border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)]"
@@ -193,10 +180,10 @@ export function FloatingDock({
               : "border-white/12 hover:bg-white/[0.06]"
           }`}
         >
-          {/* Phive-style wide two-bar architectural burger morphing into wide X */}
+          {/* Phive-style wide two-bar architectural burger morphing crisply into wide X */}
           <span className="relative flex h-5 w-7 items-center justify-center" aria-hidden="true">
             <span
-              className="absolute block h-[1.75px] w-7 bg-current transition-transform duration-300 ease-[var(--ease-expo-out)]"
+              className="absolute block h-[1.75px] w-7 bg-current transition-transform duration-150 ease-[var(--ease-expo-out)]"
               style={{
                 transform: drawerOpen
                   ? "translateY(0px) rotate(26deg)"
@@ -204,7 +191,7 @@ export function FloatingDock({
               }}
             />
             <span
-              className="absolute block h-[1.75px] w-7 bg-current transition-transform duration-300 ease-[var(--ease-expo-out)]"
+              className="absolute block h-[1.75px] w-7 bg-current transition-transform duration-150 ease-[var(--ease-expo-out)]"
               style={{
                 transform: drawerOpen
                   ? "translateY(0px) rotate(-26deg)"
@@ -238,7 +225,7 @@ export function FloatingDock({
         >
           Agendar
         </button>
-      </motion.div>
+      </div>
 
       <AnimatePresence>
         {drawerOpen && (
@@ -249,15 +236,15 @@ export function FloatingDock({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{
-                duration: shouldReduceMotion ? 0.14 : 0.36,
-                ease: EASE_EXPO_OUT,
+                duration: shouldReduceMotion ? 0.12 : 0.18,
+                ease: EASE_SNAP_OUT,
               }}
               onClick={() => closeDrawer(true)}
               aria-hidden="true"
               className="fixed inset-0 bg-black/72 backdrop-blur-[2px] pointer-events-auto"
             />
 
-            {/* Flush 0px-seam monolith column unfurling upward directly out of the bottom dock */}
+            {/* Flush 0px-seam monolith column snapping straight up out of the bottom dock */}
             <motion.nav
               ref={drawerRef}
               key="dock-drawer"
@@ -269,28 +256,28 @@ export function FloatingDock({
                   ? { opacity: 0 }
                   : {
                       clipPath: "inset(100% 0% 0% 0%)",
-                      y: 18,
-                      opacity: 0.92,
+                      y: 6,
+                      opacity: 1,
                     }
               }
               animate={
                 shouldReduceMotion
-                  ? { opacity: 1, transition: { duration: 0.16 } }
+                  ? { opacity: 1, transition: { duration: 0.14 } }
                   : {
                       clipPath: "inset(0% 0% 0% 0%)",
                       y: 0,
                       opacity: 1,
-                      transition: { duration: 0.48, ease: EASE_EXPO_OUT },
+                      transition: { duration: 0.24, ease: EASE_EXPO_OUT },
                     }
               }
               exit={
                 shouldReduceMotion
-                  ? { opacity: 0, transition: { duration: 0.14 } }
+                  ? { opacity: 0, transition: { duration: 0.12 } }
                   : {
                       clipPath: "inset(100% 0% 0% 0%)",
-                      y: 14,
+                      y: 6,
                       opacity: 0,
-                      transition: { duration: 0.3, ease: EASE_RETRACT },
+                      transition: { duration: 0.17, ease: EASE_SNAP_OUT },
                     }
               }
               style={{ transformOrigin: "50% 100%" }}
@@ -301,9 +288,9 @@ export function FloatingDock({
                 <span className="overflow-hidden">
                   <motion.span
                     className="inline-block"
-                    initial={shouldReduceMotion ? { opacity: 0 } : { y: "110%", opacity: 0 }}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { y: "70%", opacity: 0 }}
                     animate={{ y: "0%", opacity: 1 }}
-                    exit={shouldReduceMotion ? { opacity: 0 } : { y: "75%", opacity: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
                     transition={textMaskTransition(0)}
                   >
                     {GYM.city} · SEG A SÁB
@@ -330,9 +317,9 @@ export function FloatingDock({
                   <span className="inline-block overflow-hidden align-top">
                     <motion.span
                       className="inline-block"
-                      initial={shouldReduceMotion ? { opacity: 0 } : { y: "115%", opacity: 0 }}
+                      initial={shouldReduceMotion ? { opacity: 0 } : { y: "70%", opacity: 0 }}
                       animate={{ y: "0%", opacity: 1 }}
-                      exit={shouldReduceMotion ? { opacity: 0 } : { y: "75%", opacity: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.1 } }}
                       transition={textMaskTransition(1)}
                     >
                       Agendar Aula Experimental
@@ -365,7 +352,7 @@ export function FloatingDock({
                       animate={{ x: "0%", opacity: 1 }}
                       exit={shouldReduceMotion ? { opacity: 0 } : { x: "-24%", opacity: 0 }}
                       transition={{
-                        duration: shouldReduceMotion ? 0.12 : 0.28,
+                        duration: shouldReduceMotion ? 0.1 : 0.16,
                         ease: EASE_EXPO_OUT,
                       }}
                     >
@@ -393,14 +380,10 @@ export function FloatingDock({
                                     initial={
                                       shouldReduceMotion
                                         ? { opacity: 0 }
-                                        : { y: "115%", opacity: 0 }
+                                        : { y: "70%", opacity: 0 }
                                     }
                                     animate={{ y: "0%", opacity: 1 }}
-                                    exit={
-                                      shouldReduceMotion
-                                        ? { opacity: 0 }
-                                        : { y: "75%", opacity: 0 }
-                                    }
+                                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
                                     transition={textMaskTransition(rowIndex)}
                                   >
                                     {item.label}
@@ -442,7 +425,7 @@ export function FloatingDock({
                       animate={{ x: "0%", opacity: 1 }}
                       exit={shouldReduceMotion ? { opacity: 0 } : { x: "32%", opacity: 0 }}
                       transition={{
-                        duration: shouldReduceMotion ? 0.12 : 0.3,
+                        duration: shouldReduceMotion ? 0.1 : 0.16,
                         ease: EASE_EXPO_OUT,
                       }}
                     >
@@ -472,12 +455,12 @@ export function FloatingDock({
                                   initial={
                                     shouldReduceMotion
                                       ? { opacity: 0 }
-                                      : { y: "100%", opacity: 0 }
+                                      : { y: "65%", opacity: 0 }
                                   }
                                   animate={{ y: "0%", opacity: 1 }}
                                   transition={{
-                                    duration: shouldReduceMotion ? 0.12 : 0.34,
-                                    delay: shouldReduceMotion ? 0 : idx * 0.04,
+                                    duration: shouldReduceMotion ? 0.1 : 0.18,
+                                    delay: shouldReduceMotion ? 0 : idx * 0.018,
                                     ease: EASE_EXPO_OUT,
                                   }}
                                 >
