@@ -1,0 +1,179 @@
+import { ArrowUpRight, CheckCircle2 } from "lucide-react";
+import { GYM } from "../data/gym";
+import { BrandMark } from "./BrandMark";
+
+export interface AppBenefitsSectionProps {
+  onOpenBooking: () => void;
+}
+
+const SAMPLE_WORKOUT = [
+  { exercise: "Supino inclinado com halter", sets: "4 × 10", rest: "75s" },
+  { exercise: "Remada curvada com barra", sets: "4 × 10", rest: "75s" },
+  { exercise: "Desenvolvimento militar", sets: "3 × 12", rest: "60s" },
+  { exercise: "Core no cabo · anti-rotação", sets: "3 × 14", rest: "45s" },
+] as const;
+
+export function AppBenefitsSection({
+  onOpenBooking,
+}: AppBenefitsSectionProps) {
+  return (
+    <section
+      id="app"
+      data-dock-band="obsidian"
+      aria-labelledby="app-heading"
+      className="relative overflow-hidden border-t border-[var(--border-hairline)] py-24 sm:py-36"
+      style={{
+        background:
+          "radial-gradient(75% 65% at 74% 78%, rgba(176, 7, 19, 0.24) 0%, #09090B 72%)",
+      }}
+    >
+      <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:gap-12">
+        {/* Left editorial copy column */}
+        <div className="lg:col-span-5">
+          <h2
+            id="app-heading"
+            className="font-display text-[clamp(3.8rem,7.8vw,6.8rem)] font-black leading-[0.86] text-[var(--accent-crimson)]"
+          >
+            SEU TREINO NO CELULAR
+          </h2>
+
+          <p className="mt-6 max-w-[46ch] text-base leading-relaxed text-[var(--ink-secondary)]">
+            Sua ficha, o registro de cargas e o histórico de presença ficam
+            reunidos no aplicativo Tecnofit. Você acompanha a evolução semanal
+            direto no bolso e agenda a aula experimental em poucos toques.
+          </p>
+
+          {/* Corporate wellness benefits */}
+          <div className="mt-8 border-y border-[var(--border-hairline)] py-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+              Convênios aceitos na unidade
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {GYM.benefits.map((benefit) => (
+                <span
+                  key={benefit}
+                  className="inline-flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-primary)]"
+                >
+                  <CheckCircle2
+                    className="h-3.5 w-3.5 text-[var(--accent-crimson)]"
+                    aria-hidden="true"
+                  />
+                  {benefit}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-9 flex flex-wrap items-center gap-5">
+            <button
+              type="button"
+              onClick={onOpenBooking}
+              className="pressable cursor-pointer rounded-full bg-[var(--surface-crimson)] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
+            >
+              Agendar Aula Experimental
+            </button>
+
+            <a
+              href={GYM.tecnofitUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+            >
+              <span>Agendar direto no Tecnofit</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        {/* Right sculptural dark backdrop + Tecnofit smartphone UI plinth */}
+        <div className="relative lg:col-span-7">
+          <div className="relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 lg:p-12">
+            <img
+              src={GYM.images.appBackdrop.src}
+              alt={GYM.images.appBackdrop.alt}
+              loading="lazy"
+              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--surface-obsidian)]/90 via-[var(--surface-obsidian)]/55 to-[var(--surface-crimson-deep)]/25"
+            />
+
+            {/* Subtle crimson tension lines echoing Phive's graphic still-life */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 600 420"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-75"
+              preserveAspectRatio="none"
+            >
+              <line
+                x1="-20"
+                y1="95"
+                x2="620"
+                y2="290"
+                stroke="#D40A18"
+                strokeWidth="2"
+              />
+              <line
+                x1="-20"
+                y1="330"
+                x2="620"
+                y2="125"
+                stroke="#D40A18"
+                strokeWidth="1.25"
+                strokeOpacity="0.65"
+              />
+            </svg>
+
+            {/* Realistic dark-mode smartphone showcase */}
+            <div className="relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)]">
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
+                <BrandMark variant="brand" />
+                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                  Tecnofit
+                </span>
+              </div>
+
+              <div className="mt-4 flex items-end justify-between">
+                <div>
+                  <p className="font-display text-3xl font-black leading-none text-[var(--ink-primary)]">
+                    TREINO A · FORÇA
+                  </p>
+                  <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                    Personalizado · {GYM.city}
+                  </p>
+                </div>
+                <span className="rounded-full bg-[var(--surface-crimson)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+                  Ativo
+                </span>
+              </div>
+
+              <ul className="mt-5 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)]">
+                {SAMPLE_WORKOUT.map((row) => (
+                  <li
+                    key={row.exercise}
+                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                  >
+                    <span className="font-medium text-[var(--ink-primary)]">
+                      {row.exercise}
+                    </span>
+                    <span className="tabular-nums shrink-0 font-semibold text-[var(--ink-secondary)]">
+                      {row.sets} · {row.rest}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-4 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
+                <span>Próxima aula experimental</span>
+                <span className="tabular-nums font-bold text-[var(--ink-primary)]">
+                  Seg a Sáb · 06h–21h
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

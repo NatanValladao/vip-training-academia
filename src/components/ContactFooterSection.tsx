@@ -1,0 +1,224 @@
+import { ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
+import { GYM, type SocialBadge } from "../data/gym";
+import { buildDirectWhatsAppUrl } from "../lib/booking";
+
+export interface ContactFooterSectionProps {
+  onOpenBooking: () => void;
+}
+
+export function ContactFooterSection({
+  onOpenBooking,
+}: ContactFooterSectionProps) {
+  const socialBadges: SocialBadge[] = [
+    {
+      code: "IG",
+      label: `Instagram ${GYM.instagramHandle}`,
+      href: GYM.instagramUrl,
+      image: GYM.images.socials[0],
+    },
+    {
+      code: "WA",
+      label: `WhatsApp ${GYM.whatsappDisplay}`,
+      href: buildDirectWhatsAppUrl(),
+      image: GYM.images.socials[1],
+    },
+    {
+      code: "TF",
+      label: "Agendamento online no Tecnofit",
+      href: GYM.tecnofitUrl,
+      image: GYM.images.socials[2],
+    },
+    {
+      code: "MAP",
+      label: "Ver endereço da VIP Training no Google Maps",
+      href: GYM.mapsUrl,
+      image: GYM.images.socials[3],
+    },
+  ];
+
+  return (
+    <footer id="contato" className="relative">
+      {/* Top obsidian utility strip: real Cordeiro address, hours, and WhatsApp */}
+      <div
+        data-dock-band="obsidian"
+        className="border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] py-16 sm:py-20"
+      >
+        <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-5 sm:px-8 md:grid-cols-3 md:gap-8">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
+              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <span>Onde estamos</span>
+            </div>
+            <p className="mt-3 text-base font-semibold leading-snug text-[var(--ink-primary)]">
+              {GYM.address}
+            </p>
+            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
+              {GYM.city} · {GYM.cep}
+            </p>
+            <a
+              href={GYM.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+            >
+              <span>Abrir no Google Maps</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
+              <Clock className="h-4 w-4" aria-hidden="true" />
+              <span>Horários</span>
+            </div>
+            <dl className="mt-3 space-y-2 text-sm">
+              {GYM.hours.map((row) => (
+                <div
+                  key={row.days}
+                  className="flex items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-1.5"
+                >
+                  <dt className="text-[var(--ink-secondary)]">{row.days}</dt>
+                  <dd className="tabular-nums font-semibold text-[var(--ink-primary)]">
+                    {row.hours}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              <span>Atendimento</span>
+            </div>
+            <a
+              href={buildDirectWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tabular-nums mt-3 block font-display text-4xl font-black leading-none text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]"
+            >
+              {GYM.whatsappDisplay}
+            </a>
+            <p className="mt-2 text-sm text-[var(--ink-secondary)]">
+              Dúvidas sobre horários, planos presenciais e aula experimental
+              direto pelo WhatsApp.
+            </p>
+            <a
+              href={GYM.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+            >
+              <span>{GYM.instagramHandle}</span>
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Full-bleed crimson takeover footer (Phive's iconic yellow footer in VIP crimson) */}
+      <div
+        data-dock-band="crimson"
+        className="bg-[var(--surface-crimson)] pt-20 pb-32 text-[var(--ink-primary)] sm:pt-28 sm:pb-36"
+      >
+        <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
+          <div className="flex flex-col items-center text-center">
+            <div className="relative inline-block">
+              <p className="font-display text-[clamp(3.6rem,9.5vw,8.6rem)] font-black leading-[0.84] text-[var(--ink-obsidian)]">
+                # VIP TRAINING CORDEIRO
+              </p>
+              <span className="font-script pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 -rotate-3 text-[clamp(2.8rem,6.5vw,5.4rem)] leading-none text-[var(--ink-primary)] drop-shadow-[0_4px_18px_rgba(9,9,11,0.35)]">
+                Siga
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenBooking}
+              className="pressable mt-12 cursor-pointer rounded-full bg-[var(--surface-obsidian)] px-8 py-4 text-xs font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)] hover:bg-[#191920]"
+            >
+              Agendar aula grátis
+            </button>
+          </div>
+
+          {/* 4 staggered circular photo badges (IG, WA, TF, MAP) */}
+          <div className="mx-auto mt-16 grid max-w-4xl grid-cols-2 place-items-center gap-6 sm:mt-20 sm:grid-cols-4 sm:gap-8">
+            {socialBadges.map((badge, index) => (
+              <a
+                key={badge.code}
+                href={badge.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={badge.label}
+                className={`hover-circle-zoom pressable group relative flex aspect-square w-full max-w-[172px] items-center justify-center overflow-hidden rounded-full border-2 border-black/30 bg-[var(--surface-obsidian)] ${
+                  index % 2 === 1 ? "sm:mt-10" : ""
+                }`}
+              >
+                <img
+                  src={badge.image.src}
+                  alt={badge.image.alt}
+                  loading="lazy"
+                  className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-200 group-hover:opacity-90"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-black/35"
+                />
+                <span className="font-display relative z-10 text-5xl font-black leading-none text-[var(--ink-primary)]">
+                  {badge.code}
+                </span>
+              </a>
+            ))}
+          </div>
+
+          <p className="font-display mx-auto mt-16 max-w-3xl text-center text-[clamp(2.8rem,6vw,4.8rem)] font-black leading-[0.88] text-[var(--ink-obsidian)] sm:mt-20">
+            ACOMPANHE A NOVA FASE EM CORDEIRO
+          </p>
+
+          {/* Bottom hairline legal/channel bar with AA-compliant #F4F4F6 text on #D40A18 */}
+          <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-crimson-ink)] pt-6 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-primary)] sm:flex-row">
+            <span>© 2026 {GYM.brandName} · {GYM.city}</span>
+
+            <nav aria-label="Canais e atalhos" className="flex flex-wrap items-center justify-center gap-5">
+              <a
+                href={GYM.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                Instagram
+              </a>
+              <a
+                href={buildDirectWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                WhatsApp
+              </a>
+              <a
+                href={GYM.tecnofitUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                Tecnofit
+              </a>
+              <a
+                href={GYM.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline"
+              >
+                Mapa
+              </a>
+              <a href="#inicio" className="hover:underline">
+                Topo
+              </a>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
