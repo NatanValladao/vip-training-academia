@@ -1,8 +1,17 @@
+export interface LenisScrollToOptions {
+  duration?: number;
+  force?: boolean;
+}
+
 export interface LenisLike {
   on: (event: "scroll", callback: (instance: LenisLike) => void) => () => void;
   raf: (timeMs: number) => void;
   stop: () => void;
   start: () => void;
+  scrollTo: (
+    target: string | number | HTMLElement,
+    options?: LenisScrollToOptions,
+  ) => void;
   destroy: () => void;
   velocity: number;
 }
@@ -22,7 +31,18 @@ export interface LenisBridgeOptions<T extends LenisLike> {
 
 export interface LenisBridge<T extends LenisLike> {
   lenis: T | null;
+  scrollTo: (target: string | number | HTMLElement) => void;
   destroy: () => void;
+}
+
+export function scrollNativeTo(target: string | number | HTMLElement): void {
+  if (typeof target === "string") {
+    document.querySelector(target)?.scrollIntoView();
+  } else if (typeof target === "number") {
+    window.scrollTo({ top: target });
+  } else {
+    target.scrollIntoView();
+  }
 }
 
 export function createLenisGsapBridge<T extends LenisLike>(
@@ -31,6 +51,7 @@ export function createLenisGsapBridge<T extends LenisLike>(
   if (options.reducedMotion) {
     return {
       lenis: null,
+      scrollTo: scrollNativeTo,
       destroy: () => {},
     };
   }
@@ -46,6 +67,10 @@ export function createLenisGsapBridge<T extends LenisLike>(
 
   return {
     lenis,
+    scrollTo: (target) => {
+      // `force: true` ensures anchor clicks from a closing drawer scroll even before cleanup calls `lenis.start()`.
+      lenis.scrollTo(target, { duration: 1.15, force: true });
+    },
     destroy: () => {
       options.ticker.remove(onTick);
       unsubscribeScroll();

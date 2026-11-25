@@ -11,7 +11,6 @@ export interface KineticButtonProps {
   external?: boolean;
   type?: "button" | "submit";
   magneticStrength?: number;
-  ariaLabel?: string;
 }
 
 export function KineticButton({
@@ -23,7 +22,6 @@ export function KineticButton({
   external = false,
   type = "button",
   magneticStrength = 0.14,
-  ariaLabel,
 }: KineticButtonProps) {
   const elRef = useRef<HTMLElement>(null);
   const { reducedMotion } = useSmoothScroll();
@@ -81,7 +79,6 @@ export function KineticButton({
         href={href}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        aria-label={ariaLabel}
         onClick={onClick}
         className={`kinetic-trigger pressable ${className}`}
       >
@@ -94,7 +91,6 @@ export function KineticButton({
     <button
       ref={elRef as React.RefObject<HTMLButtonElement>}
       type={type}
-      aria-label={ariaLabel}
       onClick={onClick}
       className={`kinetic-trigger pressable ${className}`}
     >

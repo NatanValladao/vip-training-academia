@@ -1,24 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --color-obsidian: #09090b;
-  --color-elevated: #141418;
-  --color-crimson: #d40a18;
-  --color-crimson-deep: #b00713;
-  --color-accent-crimson: #ff3340;
-  --color-ink-primary: #f4f4f6;
-  --color-ink-secondary: #b2b2bc;
-  --color-ink-crimson-muted: #ffe3e5;
-  --color-ink-obsidian: #09090b;
-
   --font-display: "Big Shoulders Display", ui-sans-serif, system-ui, sans-serif;
   --font-script: "Caveat Brush", cursive;
   --font-body: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-expo-out: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 :root {
@@ -29,7 +17,6 @@
   --accent-crimson: #ff3340;
   --ink-primary: #f4f4f6;
   --ink-secondary: #b2b2bc;
-  --ink-on-crimson-muted: #ffe3e5;
   --ink-obsidian: #09090b;
   --border-hairline: rgba(244, 244, 246, 0.14);
   --border-crimson-ink: rgba(9, 9, 11, 0.24);
@@ -153,22 +140,6 @@
   transform: scale(0.97);
 }
 
-@keyframes marquee-scroll {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-.marquee-track {
-  display: flex;
-  width: max-content;
-  will-change: transform;
-  animation: marquee-scroll 22s linear infinite;
-}
-
 .roll-label {
   position: relative;
   display: inline-flex;
@@ -204,7 +175,181 @@
   vertical-align: top;
 }
 
-html[data-reduced-motion="true"] .marquee-track {
+/* Pure CSS UI transitions replacing motion/react */
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes overlay-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes modal-panel-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes dock-unfurl {
+  from {
+    clip-path: inset(100% 0% 0% 0%);
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dock-retract {
+  from {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(100% 0% 0% 0%);
+    transform: translate3d(0, 6px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes dock-row-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 70%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dock-divider-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes dock-slide-right {
+  from {
+    opacity: 0;
+    transform: translate3d(24%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dock-slide-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-24%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-fade-in {
+  animation: overlay-fade-in 650ms var(--ease-out) both;
+}
+
+.overlay-backdrop {
+  animation: overlay-fade-in 180ms var(--ease-out) both;
+}
+
+.overlay-backdrop[data-state="closing"] {
+  animation: overlay-fade-out 160ms var(--ease-out) forwards;
+}
+
+.booking-panel {
+  transform-origin: center;
+  animation: modal-panel-in 220ms var(--ease-out) both;
+}
+
+.booking-panel[data-state="closing"] {
+  animation: modal-panel-out 150ms var(--ease-out) forwards;
+}
+
+.dock-monolith {
+  transform-origin: 50% 100%;
+  animation: dock-unfurl 240ms var(--ease-expo-out) both;
+}
+
+.dock-monolith[data-state="closing"] {
+  animation: dock-retract 170ms var(--ease-out) forwards;
+}
+
+.dock-row-text {
+  animation: dock-row-in 200ms var(--ease-expo-out) var(--row-delay, 0ms) both;
+}
+
+.dock-divider {
+  transform-origin: 50% 50%;
+  animation: dock-divider-in 180ms var(--ease-expo-out) var(--row-delay, 0ms) both;
+}
+
+.dock-slide-in-right {
+  animation: dock-slide-right 160ms var(--ease-expo-out) both;
+}
+
+.dock-slide-in-left {
+  animation: dock-slide-left 160ms var(--ease-expo-out) both;
+}
+
+html[data-reduced-motion="true"] .hero-fade-in {
+  animation-duration: 140ms;
+}
+
+html[data-reduced-motion="true"] .booking-panel,
+html[data-reduced-motion="true"] .dock-monolith,
+html[data-reduced-motion="true"] .dock-row-text,
+html[data-reduced-motion="true"] .dock-slide-in-right,
+html[data-reduced-motion="true"] .dock-slide-in-left {
+  animation-name: overlay-fade-in;
+  animation-duration: 120ms;
+  animation-delay: 0ms;
+}
+
+html[data-reduced-motion="true"] .booking-panel[data-state="closing"],
+html[data-reduced-motion="true"] .dock-monolith[data-state="closing"] {
+  animation-name: overlay-fade-out;
+  animation-duration: 110ms;
+}
+
+html[data-reduced-motion="true"] .dock-divider {
   animation: none;
 }
 

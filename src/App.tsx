@@ -54,20 +54,10 @@ export function App() {
 
     resolveAtDock();
 
-    let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
-      observer = new IntersectionObserver(resolveAtDock, {
-        rootMargin: "-85% 0px -4% 0px",
-        threshold: [0, 0.1, 0.5, 1],
-      });
-      for (const band of bands) observer.observe(band);
-    }
-
     window.addEventListener("scroll", resolveAtDock, { passive: true });
     window.addEventListener("resize", resolveAtDock, { passive: true });
 
     return () => {
-      observer?.disconnect();
       window.removeEventListener("scroll", resolveAtDock);
       window.removeEventListener("resize", resolveAtDock);
     };

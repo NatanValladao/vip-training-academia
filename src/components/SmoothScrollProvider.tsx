@@ -16,7 +16,11 @@ import {
   isBrowserVisualRuntime,
   ScrollTrigger,
 } from "../lib/gsapSetup";
-import { createLenisGsapBridge } from "../lib/lenisController";
+import {
+  createLenisGsapBridge,
+  type LenisBridge,
+  scrollNativeTo,
+} from "../lib/lenisController";
 
 const STORAGE_KEY = "vip-reduce-motion";
 
@@ -45,7 +49,7 @@ const SmoothScrollContext = createContext<SmoothScrollApi>({
   toggleReducedMotion: () => {},
   stopScroll: () => {},
   startScroll: () => {},
-  scrollTo: () => {},
+  scrollTo: scrollNativeTo,
   velocityRef: fallbackVelocityRef,
 });
 
@@ -57,7 +61,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState<boolean>(
     readInitialReducedMotion,
   );
-  const lenisRef = useRef<Lenis | null>(null);
+  const bridgeRef = useRef<LenisBridge<Lenis> | null>(null);
   const velocityRef = useRef<number>(0);
   const lockCountRef = useRef<number>(0);
 
@@ -84,7 +88,6 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
           lerp: 0.08,
           smoothWheel: true,
           wheelMultiplier: 0.92,
-          anchors: true,
           // Explicit in-site "Reduzir movimento" toggle controls motion so Windows taskbar settings don't kill page animations.
           respectReducedMotion: false,
         }),
@@ -95,7 +98,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       },
     });
 
-    lenisRef.current = bridge.lenis;
+    bridgeRef.current = bridge;
     if (bridge.lenis && lockCountRef.current > 0) {
       bridge.lenis.stop();
     }
@@ -115,7 +118,7 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       disposed = true;
       window.cancelAnimationFrame(rafRefreshId);
       window.removeEventListener("load", handleRefresh);
-      lenisRef.current = null;
+      bridgeRef.current = null;
       velocityRef.current = 0;
       bridge.destroy();
     };
@@ -128,30 +131,23 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const stopScroll = useCallback(() => {
     lockCountRef.current += 1;
     if (lockCountRef.current === 1) {
-      lenisRef.current?.stop();
+      bridgeRef.current?.lenis?.stop();
     }
   }, []);
 
   const startScroll = useCallback(() => {
     lockCountRef.current = Math.max(0, lockCountRef.current - 1);
     if (lockCountRef.current === 0) {
-      lenisRef.current?.start();
+      bridgeRef.current?.lenis?.start();
     }
   }, []);
 
   const scrollTo = useCallback((target: string | number | HTMLElement) => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(target, { duration: 1.15 });
+    if (bridgeRef.current) {
+      bridgeRef.current.scrollTo(target);
       return;
     }
-    if (typeof target === "string") {
-      const el = document.querySelector(target);
-      el?.scrollIntoView();
-    } else if (typeof target === "number") {
-      window.scrollTo({ top: target });
-    } else {
-      target.scrollIntoView();
-    }
+    scrollNativeTo(target);
   }, []);
 
   const api = useMemo<SmoothScrollApi>(

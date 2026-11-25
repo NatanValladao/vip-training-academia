@@ -65,6 +65,17 @@ describe("BookingModal", () => {
       name: /abrir whatsapp agora/i,
     });
     expect(fallbackLink).toHaveAttribute("href", openedUrl);
+
+    // Focus must stay inside the dialog after form unmounts onto confirmation view
+    const dialog = screen.getByRole("dialog", {
+      name: /agendar aula experimental/i,
+    });
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // If focus somehow falls outside, Tab must pull it back into the dialog
+    (document.activeElement as HTMLElement | null)?.blur();
+    await user.keyboard("{Tab}");
+    expect(dialog.contains(document.activeElement)).toBe(true);
   });
 
   test("locks body scroll while open, closes on Escape, and restores overflow on unmount", async () => {

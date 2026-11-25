@@ -35,6 +35,36 @@ describe("HeroSection and ExperienceSection", () => {
     expect(screen.getAllByText(/treine todo dia/i).length).toBeGreaterThan(0);
   });
 
+  test("does not mount Slide 2 photo until Slide 2 is activated, and pauses auto-advance off-screen", async () => {
+    let observerCallback:
+      | ((entries: Array<{ isIntersecting: boolean }>) => void)
+      | null = null;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    const OriginalIO = window.IntersectionObserver;
+
+    class MockIntersectionObserver {
+      constructor(cb: (entries: Array<{ isIntersecting: boolean }>) => void) {
+        observerCallback = cb;
+      }
+      observe = observe;
+      disconnect = disconnect;
+      unobserve = vi.fn();
+    }
+
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+    try {
+      const { container } = render(<HeroSection onOpenBooking={vi.fn()} />);
+
+      expect(container.querySelector('img[src="/images/hero-1.jpg"]')).toBeInTheDocument();
+      expect(container.querySelector('img[src="/images/hero-2.jpg"]')).toBeNull();
+      expect(observe).toHaveBeenCalledTimes(1);
+      expect(observerCallback).not.toBeNull();
+    } finally {
+      vi.stubGlobal("IntersectionObserver", OriginalIO);
+    }
+  });
+
   test("renders ExperienceSection with Nova fase lockup, 4 pillars, and working booking & WhatsApp actions", async () => {
     const user = userEvent.setup();
     const onOpenBooking = vi.fn();

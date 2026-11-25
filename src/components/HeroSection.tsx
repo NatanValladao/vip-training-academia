@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GYM } from "../data/gym";
@@ -21,19 +20,43 @@ const HERO_LINES = ["SUA MELHOR", "VERSÃO", "COMEÇA AQUI"] as const;
 
 export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
+  const [slide2Loaded, setSlide2Loaded] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
   const mediaParallaxRef = useRef<HTMLDivElement>(null);
   const ribbonTrackRef = useRef<HTMLDivElement>(null);
   const { reducedMotion, velocityRef } = useSmoothScroll();
 
   useEffect(() => {
-    if (paused || reducedMotion || !isBrowserVisualRuntime()) return;
+    if (activeSlide === 1) {
+      setSlide2Loaded(true);
+    }
+  }, [activeSlide]);
+
+  // Pause auto-advance and Slide 2 60fps ticker whenever the Hero scrolls off-screen
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (paused || !inView || reducedMotion || !isBrowserVisualRuntime()) return;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev === 0 ? 1 : 0));
     }, 7500);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion]);
+  }, [paused, inView, reducedMotion]);
 
   // Choreographed Hero entrance + scroll media depth parallax
   useEffect(() => {
@@ -99,9 +122,16 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
     return () => ctx.revert();
   }, [ready, reducedMotion]);
 
-  // Velocity-reactive GSAP infinite ticker ribbon on Slide 2
+  // Velocity-reactive GSAP infinite ticker ribbon on Slide 2 (only while Hero is visible)
   useEffect(() => {
-    if (activeSlide !== 1 || reducedMotion || !isBrowserVisualRuntime()) return;
+    if (
+      activeSlide !== 1 ||
+      !inView ||
+      reducedMotion ||
+      !isBrowserVisualRuntime()
+    ) {
+      return;
+    }
     const track = ribbonTrackRef.current;
     if (!track) return;
 
@@ -112,6 +142,8 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       repeat: -1,
       ease: "none",
     });
+    // Start 100 loops ahead so upward-scroll negative timeScale never hits totalTime 0 and stalls.
+    marqueeTween.totalTime(2000);
 
     const scaleTo = gsap.quickTo(marqueeTween, "timeScale", {
       duration: 0.45,
@@ -120,7 +152,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
 
     const syncVelocity = () => {
       const v = velocityRef.current;
-      const boost = Math.max(-2.2, Math.min(2.2, v * 0.08));
+      const boost = Math.max(-1.8, Math.min(2.2, v * 0.08));
       scaleTo(1 + boost);
     };
 
@@ -131,9 +163,9 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       marqueeTween.kill();
       gsap.set(track, { clearProps: "transform" });
     };
-  }, [activeSlide, reducedMotion, velocityRef]);
+  }, [activeSlide, inView, reducedMotion, velocityRef]);
 
-  const activePhoto = GYM.images.hero[activeSlide];
+  const fadeDurationClass = reducedMotion ? "duration-150" : "duration-[650ms]";
 
   return (
     <section
@@ -151,26 +183,27 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       }}
       className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[var(--surface-obsidian)] pb-28 pt-16"
     >
-      {/* Full-bleed dark editorial photography background with GSAP scroll depth */}
+      {/* Full-bleed dark editorial photography background with pure CSS opacity crossfade */}
       <div
         ref={mediaParallaxRef}
         className="pointer-events-none absolute inset-0 will-change-transform"
       >
-        <AnimatePresence mode="sync" initial={false}>
-          <motion.img
-            key={activePhoto.src}
-            src={activePhoto.src}
-            alt={activePhoto.alt}
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{
-              duration: reducedMotion ? 0.15 : 0.65,
-              ease: [0.23, 1, 0.32, 1],
-            }}
-            className="absolute inset-0 h-full w-full object-cover object-center"
+        <img
+          src={GYM.images.hero[0].src}
+          alt={GYM.images.hero[0].alt}
+          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[var(--ease-out)] ${fadeDurationClass} ${
+            activeSlide === 0 ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        {(activeSlide === 1 || slide2Loaded) && (
+          <img
+            src={GYM.images.hero[1].src}
+            alt={GYM.images.hero[1].alt}
+            className={`hero-fade-in absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[var(--ease-out)] ${fadeDurationClass} ${
+              activeSlide === 1 ? "opacity-100" : "opacity-0"
+            }`}
           />
-        </AnimatePresence>
+        )}
         <div
           aria-hidden="true"
           className="absolute inset-0"
