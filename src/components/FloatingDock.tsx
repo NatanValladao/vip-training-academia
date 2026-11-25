@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GYM } from "../data/gym";
@@ -28,8 +28,13 @@ export function FloatingDock({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);
   const firstDrawerActionRef = useRef<HTMLButtonElement>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const { stopScroll, startScroll, scrollTo } = useSmoothScroll();
+  const {
+    reducedMotion: shouldReduceMotion,
+    toggleReducedMotion,
+    stopScroll,
+    startScroll,
+    scrollTo,
+  } = useSmoothScroll();
 
   const dockSurface = resolveDockTheme(activeBandSurface);
   const isCrimsonDock = dockSurface === "crimson";
@@ -244,6 +249,24 @@ export function FloatingDock({
                   </li>
                 ))}
               </ul>
+
+              <div className="flex items-center justify-between border-t border-[var(--border-hairline)] px-5 py-3">
+                <span className="text-xs font-medium text-[var(--ink-secondary)]">
+                  Animações da página
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={shouldReduceMotion}
+                  onClick={toggleReducedMotion}
+                  className={`pressable cursor-pointer rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${
+                    shouldReduceMotion
+                      ? "border-[var(--surface-crimson)] bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
+                      : "border-[var(--border-hairline)] bg-[var(--surface-obsidian)] text-[var(--ink-primary)] hover:border-white/40"
+                  }`}
+                >
+                  Reduzir movimento
+                </button>
+              </div>
 
               <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] px-5 py-3 text-xs text-[var(--ink-secondary)]">
                 <a

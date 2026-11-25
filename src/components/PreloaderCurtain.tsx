@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
 } from "../lib/gsapSetup";
 import { BrandMark } from "./BrandMark";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface PreloaderCurtainProps {
   reducedMotion?: boolean;
@@ -12,10 +13,12 @@ export interface PreloaderCurtainProps {
 }
 
 export function PreloaderCurtain({
-  reducedMotion,
+  reducedMotion: reducedMotionProp,
   onComplete,
 }: PreloaderCurtainProps) {
-  const skip = reducedMotion ?? isReducedMotionPreferred();
+  const { reducedMotion: contextReducedMotion } = useSmoothScroll();
+  const skip =
+    (reducedMotionProp ?? contextReducedMotion) || !isBrowserVisualRuntime();
   const [visible, setVisible] = useState(!skip);
   const curtainRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);

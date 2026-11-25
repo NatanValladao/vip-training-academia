@@ -4,9 +4,10 @@ import { GYM, type Modalidade, type ModalidadeId } from "../data/gym";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
   useGSAP,
 } from "../lib/gsapSetup";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface ModalidadesSectionProps {
   onSelectModalidade: (id: ModalidadeId) => void;
@@ -37,140 +38,134 @@ export function ModalidadesSection({
   onSelectModalidade,
 }: ModalidadesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { reducedMotion } = useSmoothScroll();
 
   useGSAP(
     () => {
       ensureGsapRegistered();
-      if (isReducedMotionPreferred()) return;
+      if (reducedMotion || !isBrowserVisualRuntime()) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Phive rolling-title character-by-character wave reveal
-        const chars = gsap.utils.toArray<HTMLElement>(".mod-title-char");
-        if (chars.length > 0) {
-          gsap.fromTo(
-            chars,
-            { yPercent: 112, scaleY: 1.35, opacity: 0.01 },
-            {
-              yPercent: 0,
-              scaleY: 1,
-              opacity: 1,
-              duration: 0.85,
-              stagger: 0.032,
-              ease: "power4.out",
-              transformOrigin: "50% 100%",
-              scrollTrigger: {
-                trigger: ".mod-title-wrap",
-                start: "top 84%",
-                once: true,
-              },
-            },
-          );
-        }
-
-        const echo = sectionRef.current?.querySelector(".mod-title-echo");
-        if (echo) {
-          gsap.fromTo(
-            echo,
-            { scaleY: 1.12, yPercent: 0 },
-            {
-              scaleY: 1.52,
-              yPercent: -14,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".mod-title-wrap",
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.2,
-              },
-            },
-          );
-        }
-
-        // Clip-path curtain reveals on each portrait card
-        const cards = gsap.utils.toArray<HTMLElement>(".mod-card");
-        cards.forEach((card) => {
-          const media = card.querySelector(".mod-card-media");
-          const tl = gsap.timeline({
+      // Phive rolling-title character-by-character wave reveal
+      const chars = gsap.utils.toArray<HTMLElement>(".mod-title-char");
+      if (chars.length > 0) {
+        gsap.fromTo(
+          chars,
+          { yPercent: 112, scaleY: 1.35, opacity: 0.01 },
+          {
+            yPercent: 0,
+            scaleY: 1,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.032,
+            ease: "power4.out",
+            transformOrigin: "50% 100%",
             scrollTrigger: {
-              trigger: card,
-              start: "top 86%",
+              trigger: ".mod-title-wrap",
+              start: "top 84%",
               once: true,
             },
-          });
+          },
+        );
+      }
 
-          tl.fromTo(
-            card,
-            { clipPath: "inset(0 0 18% 0)", opacity: 0.01 },
-            {
-              clipPath: "inset(0 0 0% 0)",
-              opacity: 1,
-              duration: 0.95,
-              ease: "power4.out",
-              clearProps: "clipPath",
+      const echo = sectionRef.current?.querySelector(".mod-title-echo");
+      if (echo) {
+        gsap.fromTo(
+          echo,
+          { scaleY: 1.12, yPercent: 0 },
+          {
+            scaleY: 1.52,
+            yPercent: -14,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".mod-title-wrap",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.2,
             },
-          );
+          },
+        );
+      }
 
+      // Clip-path curtain reveals on each portrait card
+      const cards = gsap.utils.toArray<HTMLElement>(".mod-card");
+      cards.forEach((card) => {
+        const media = card.querySelector(".mod-card-media");
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: card,
+            start: "top 86%",
+            once: true,
+          },
+        });
+
+        tl.fromTo(
+          card,
+          { clipPath: "inset(0 0 18% 0)", opacity: 0.01 },
+          {
+            clipPath: "inset(0 0 0% 0)",
+            opacity: 1,
+            duration: 0.95,
+            ease: "power4.out",
+            clearProps: "clipPath",
+          },
+        );
+
+        if (media) {
+          tl.fromTo(
+            media,
+            { scale: 1.12 },
+            { scale: 1.04, duration: 1.1, ease: "power3.out" },
+            0,
+          );
+        }
+      });
+
+      // Desktop dual-speed staggered portrait column parallax (Phive Classes gallery depth)
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 768px)", () => {
+        cards.forEach((card, index) => {
+          const media = card.querySelector(".mod-card-media");
+          if (index % 2 === 1) {
+            gsap.fromTo(
+              card,
+              { y: 46 },
+              {
+                y: -46,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.15,
+                  invalidateOnRefresh: true,
+                },
+              },
+            );
+          }
           if (media) {
-            tl.fromTo(
+            gsap.fromTo(
               media,
-              { scale: 1.12 },
-              { scale: 1.04, duration: 1.1, ease: "power3.out" },
-              0,
+              { yPercent: -5 },
+              {
+                yPercent: 5,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: card,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 1.2,
+                  invalidateOnRefresh: true,
+                },
+              },
             );
           }
         });
       });
 
-      // Desktop dual-speed staggered portrait column parallax (Phive Classes gallery depth)
-      mm.add(
-        "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const cards = gsap.utils.toArray<HTMLElement>(".mod-card");
-          cards.forEach((card, index) => {
-            const media = card.querySelector(".mod-card-media");
-            if (index % 2 === 1) {
-              gsap.fromTo(
-                card,
-                { y: 46 },
-                {
-                  y: -46,
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: card,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: 1.15,
-                    invalidateOnRefresh: true,
-                  },
-                },
-              );
-            }
-            if (media) {
-              gsap.fromTo(
-                media,
-                { yPercent: -5 },
-                {
-                  yPercent: 5,
-                  ease: "none",
-                  scrollTrigger: {
-                    trigger: card,
-                    start: "top bottom",
-                    end: "bottom top",
-                    scrub: 1.2,
-                    invalidateOnRefresh: true,
-                  },
-                },
-              );
-            }
-          });
-        },
-      );
-
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (

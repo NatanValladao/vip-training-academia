@@ -10,7 +10,7 @@ import { ModalidadesSection } from "./components/ModalidadesSection";
 import { PreloaderCurtain } from "./components/PreloaderCurtain";
 import { SmoothScrollProvider } from "./components/SmoothScrollProvider";
 import { type ModalidadeId } from "./data/gym";
-import { isReducedMotionPreferred } from "./lib/gsapSetup";
+import { isBrowserVisualRuntime } from "./lib/gsapSetup";
 import { type BandSurface } from "./lib/dockTheme";
 
 export function App() {
@@ -19,9 +19,7 @@ export function App() {
     useState<ModalidadeId>("personalizado");
   const [activeBandSurface, setActiveBandSurface] =
     useState<BandSurface>("obsidian");
-  const [introReady, setIntroReady] = useState(() =>
-    isReducedMotionPreferred(),
-  );
+  const [introReady, setIntroReady] = useState(() => !isBrowserVisualRuntime());
 
   const openBooking = useCallback((modalidadeId?: ModalidadeId) => {
     if (modalidadeId) {

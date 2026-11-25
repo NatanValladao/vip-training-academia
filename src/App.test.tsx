@@ -72,4 +72,25 @@ describe("App full assembly", () => {
     });
     expect(menuButton).toHaveFocus();
   });
+
+  test("toggles Reduzir movimento from the bottom drawer and updates html data-reduced-motion", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(document.documentElement.dataset.reducedMotion).toBe("false");
+
+    await user.click(screen.getByRole("button", { name: /abrir menu/i }));
+    const motionToggle = screen.getByRole("button", {
+      name: /reduzir movimento/i,
+    });
+    expect(motionToggle).toHaveAttribute("aria-pressed", "false");
+
+    await user.click(motionToggle);
+    expect(motionToggle).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.dataset.reducedMotion).toBe("true");
+
+    await user.click(motionToggle);
+    expect(motionToggle).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement.dataset.reducedMotion).toBe("false");
+  });
 });

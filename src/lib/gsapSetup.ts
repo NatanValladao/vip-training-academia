@@ -4,9 +4,16 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 let registered = false;
 
+export function isBrowserVisualRuntime(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return !/jsdom/i.test(window.navigator?.userAgent ?? "");
+}
+
 export function ensureGsapRegistered(): boolean {
   if (registered) return true;
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+  if (!isBrowserVisualRuntime()) {
     return false;
   }
   gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -16,15 +23,8 @@ export function ensureGsapRegistered(): boolean {
 
 ensureGsapRegistered();
 
-export function isReducedMotionPreferred(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return true;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 export function isFinePointer(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+  if (!isBrowserVisualRuntime()) {
     return false;
   }
   return window.matchMedia("(hover: hover) and (pointer: fine)").matches;

@@ -5,8 +5,8 @@ import { buildDirectWhatsAppUrl } from "../lib/booking";
 import {
   ensureGsapRegistered,
   gsap,
+  isBrowserVisualRuntime,
   isFinePointer,
-  isReducedMotionPreferred,
   useGSAP,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
@@ -20,7 +20,7 @@ export function ContactFooterSection({
   onOpenBooking,
 }: ContactFooterSectionProps) {
   const footerRef = useRef<HTMLElement>(null);
-  const { scrollTo } = useSmoothScroll();
+  const { reducedMotion, scrollTo } = useSmoothScroll();
 
   const socialBadges: SocialBadge[] = [
     {
@@ -52,81 +52,73 @@ export function ContactFooterSection({
   useGSAP(
     () => {
       ensureGsapRegistered();
-      if (isReducedMotionPreferred()) return;
+      if (reducedMotion || !isBrowserVisualRuntime()) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const headline = footerRef.current?.querySelector(".footer-hero-lockup");
-        if (headline) {
-          gsap.fromTo(
-            headline,
-            { y: 36, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.95,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: headline,
-                start: "top 85%",
-                once: true,
-              },
+      const headline = footerRef.current?.querySelector(".footer-hero-lockup");
+      if (headline) {
+        gsap.fromTo(
+          headline,
+          { y: 36, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: headline,
+              start: "top 85%",
+              once: true,
             },
-          );
-        }
+          },
+        );
+      }
 
-        const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
-        if (circles.length > 0) {
-          gsap.fromTo(
-            circles,
-            { y: 34, scale: 0.94, opacity: 0 },
-            {
-              y: 0,
-              scale: 1,
-              opacity: 1,
-              duration: 0.85,
-              stagger: 0.08,
-              ease: "power4.out",
-              clearProps: "scale",
-              scrollTrigger: {
-                trigger: circles[0],
-                start: "top 88%",
-                once: true,
-              },
+      const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
+      if (circles.length > 0) {
+        gsap.fromTo(
+          circles,
+          { y: 34, scale: 0.94, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.08,
+            ease: "power4.out",
+            clearProps: "scale",
+            scrollTrigger: {
+              trigger: circles[0],
+              start: "top 88%",
+              once: true,
             },
-          );
-        }
-      });
+          },
+        );
+      }
 
       // Subtle alternating circular depth + magnetic pull on desktop
-      mm.add(
-        "(min-width: 640px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
-          circles.forEach((circle, index) => {
-            const delta = index % 2 === 0 ? -18 : 22;
-            gsap.fromTo(
-              circle,
-              { y: delta },
-              {
-                y: -delta,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: circle,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.15,
-                },
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 640px)", () => {
+        circles.forEach((circle, index) => {
+          const delta = index % 2 === 0 ? -18 : 22;
+          gsap.fromTo(
+            circle,
+            { y: delta },
+            {
+              y: -delta,
+              ease: "none",
+              scrollTrigger: {
+                trigger: circle,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.15,
               },
-            );
-          });
-        },
-      );
+            },
+          );
+        });
+      });
 
       if (isFinePointer()) {
         const cleanups: Array<() => void> = [];
-        const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
         circles.forEach((circle) => {
           const xTo = gsap.quickTo(circle, "x", {
             duration: 0.4,
@@ -154,7 +146,7 @@ export function ContactFooterSection({
 
       return () => mm.revert();
     },
-    { scope: footerRef },
+    { scope: footerRef, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (

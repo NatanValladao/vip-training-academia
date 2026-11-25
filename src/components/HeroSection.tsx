@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GYM } from "../data/gym";
@@ -6,7 +6,7 @@ import { buildDirectWhatsAppUrl } from "../lib/booking";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
   useGSAP,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
@@ -23,89 +23,83 @@ const HERO_LINES = ["SUA MELHOR", "VERSÃO", "COMEÇA AQUI"] as const;
 export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
   const [paused, setPaused] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const mediaParallaxRef = useRef<HTMLDivElement>(null);
   const ribbonTrackRef = useRef<HTMLDivElement>(null);
-  const { velocityRef } = useSmoothScroll();
+  const { reducedMotion, velocityRef } = useSmoothScroll();
 
   useEffect(() => {
-    if (paused || shouldReduceMotion) return;
+    if (paused || reducedMotion || !isBrowserVisualRuntime()) return;
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev === 0 ? 1 : 0));
     }, 7500);
     return () => window.clearInterval(timer);
-  }, [paused, shouldReduceMotion]);
+  }, [paused, reducedMotion]);
 
   // Choreographed Hero entrance + scroll media depth parallax
   useGSAP(
     () => {
       ensureGsapRegistered();
-      if (!ready || isReducedMotionPreferred()) return;
+      if (!ready || reducedMotion || !isBrowserVisualRuntime()) return;
 
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        if (mediaParallaxRef.current) {
-          gsap.fromTo(
-            mediaParallaxRef.current,
-            { scale: 1.09 },
-            { scale: 1, duration: 1.25, ease: "power3.out" },
-          );
+      if (mediaParallaxRef.current) {
+        gsap.fromTo(
+          mediaParallaxRef.current,
+          { scale: 1.09 },
+          { scale: 1, duration: 1.25, ease: "power3.out" },
+        );
 
-          gsap.to(mediaParallaxRef.current, {
-            yPercent: 12,
-            ease: "none",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top top",
-              end: "bottom top",
-              scrub: 1,
-            },
-          });
-        }
+        gsap.to(mediaParallaxRef.current, {
+          yPercent: 12,
+          ease: "none",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: 1,
+          },
+        });
+      }
 
-        const lines = sectionRef.current?.querySelectorAll(".hero-line-inner");
-        if (lines && lines.length > 0) {
-          gsap.fromTo(
-            lines,
-            { yPercent: 108, opacity: 0.01 },
-            {
-              yPercent: 0,
-              opacity: 1,
-              duration: 0.95,
-              ease: "power4.out",
-              stagger: 0.095,
-              clearProps: "transform",
-            },
-          );
-        }
+      const lines = sectionRef.current?.querySelectorAll(".hero-line-inner");
+      if (lines && lines.length > 0) {
+        gsap.fromTo(
+          lines,
+          { yPercent: 108, opacity: 0.01 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power4.out",
+            stagger: 0.095,
+            clearProps: "transform",
+          },
+        );
+      }
 
-        const supports = sectionRef.current?.querySelectorAll(".hero-support");
-        if (supports && supports.length > 0) {
-          gsap.fromTo(
-            supports,
-            { y: 22, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.85,
-              ease: "power3.out",
-              stagger: 0.08,
-              delay: 0.24,
-              clearProps: "transform",
-            },
-          );
-        }
-      });
-
-      return () => mm.revert();
+      const supports = sectionRef.current?.querySelectorAll(".hero-support");
+      if (supports && supports.length > 0) {
+        gsap.fromTo(
+          supports,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: "power3.out",
+            stagger: 0.08,
+            delay: 0.24,
+            clearProps: "transform",
+          },
+        );
+      }
     },
-    { scope: sectionRef, dependencies: [ready] },
+    { scope: sectionRef, dependencies: [ready, reducedMotion], revertOnUpdate: true },
   );
 
   // Velocity-reactive GSAP infinite ticker ribbon on Slide 2
   useEffect(() => {
-    if (activeSlide !== 1 || isReducedMotionPreferred()) return;
+    if (activeSlide !== 1 || reducedMotion || !isBrowserVisualRuntime()) return;
     const track = ribbonTrackRef.current;
     if (!track) return;
 
@@ -135,7 +129,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       marqueeTween.kill();
       gsap.set(track, { clearProps: "transform" });
     };
-  }, [activeSlide, velocityRef]);
+  }, [activeSlide, reducedMotion, velocityRef]);
 
   const activePhoto = GYM.images.hero[activeSlide];
 
@@ -165,11 +159,11 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
             key={activePhoto.src}
             src={activePhoto.src}
             alt={activePhoto.alt}
-            initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{
-              duration: shouldReduceMotion ? 0.15 : 0.65,
+              duration: reducedMotion ? 0.15 : 0.65,
               ease: [0.23, 1, 0.32, 1],
             }}
             className="absolute inset-0 h-full w-full object-cover object-center"

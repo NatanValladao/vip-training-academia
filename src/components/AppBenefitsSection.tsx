@@ -4,11 +4,12 @@ import { GYM } from "../data/gym";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
   useGSAP,
 } from "../lib/gsapSetup";
 import { BrandMark } from "./BrandMark";
 import { KineticButton } from "./KineticButton";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface AppBenefitsSectionProps {
   onOpenBooking: () => void;
@@ -25,101 +26,96 @@ export function AppBenefitsSection({
   onOpenBooking,
 }: AppBenefitsSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { reducedMotion } = useSmoothScroll();
 
   useGSAP(
     () => {
       ensureGsapRegistered();
-      if (isReducedMotionPreferred()) return;
+      if (reducedMotion || !isBrowserVisualRuntime()) return;
+
+      const copyItems = gsap.utils.toArray<HTMLElement>(".app-copy-reveal");
+      if (copyItems.length > 0) {
+        gsap.fromTo(
+          copyItems,
+          { y: 28, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.9,
+            stagger: 0.08,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 80%",
+              once: true,
+            },
+          },
+        );
+      }
+
+      const lines = gsap.utils.toArray<SVGLineElement>(".app-tension-line");
+      if (lines.length > 0) {
+        gsap.fromTo(
+          lines,
+          { strokeDasharray: 760, strokeDashoffset: 760 },
+          {
+            strokeDashoffset: 0,
+            duration: 1.15,
+            stagger: 0.14,
+            ease: "power3.out",
+            scrollTrigger: {
+              trigger: ".app-plinth",
+              start: "top 82%",
+              once: true,
+            },
+          },
+        );
+      }
 
       const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        const phone = sectionRef.current?.querySelector(".app-phone-card");
+        const backdrop = sectionRef.current?.querySelector(".app-bg-img");
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const copyItems = gsap.utils.toArray<HTMLElement>(".app-copy-reveal");
-        if (copyItems.length > 0) {
+        if (phone) {
           gsap.fromTo(
-            copyItems,
-            { y: 28, opacity: 0 },
+            phone,
+            { y: 28 },
             {
-              y: 0,
-              opacity: 1,
-              duration: 0.9,
-              stagger: 0.08,
-              ease: "power4.out",
+              y: -26,
+              ease: "none",
               scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top 80%",
-                once: true,
+                trigger: ".app-plinth",
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.1,
               },
             },
           );
         }
 
-        const lines = gsap.utils.toArray<SVGLineElement>(".app-tension-line");
-        if (lines.length > 0) {
+        if (backdrop) {
           gsap.fromTo(
-            lines,
-            { strokeDasharray: 760, strokeDashoffset: 760 },
+            backdrop,
+            { yPercent: -6, scale: 1.08 },
             {
-              strokeDashoffset: 0,
-              duration: 1.15,
-              stagger: 0.14,
-              ease: "power3.out",
+              yPercent: 6,
+              scale: 1.08,
+              ease: "none",
               scrollTrigger: {
                 trigger: ".app-plinth",
-                start: "top 82%",
-                once: true,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.2,
               },
             },
           );
         }
       });
 
-      mm.add(
-        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const phone = sectionRef.current?.querySelector(".app-phone-card");
-          const backdrop = sectionRef.current?.querySelector(".app-bg-img");
-
-          if (phone) {
-            gsap.fromTo(
-              phone,
-              { y: 28 },
-              {
-                y: -26,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: ".app-plinth",
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.1,
-                },
-              },
-            );
-          }
-
-          if (backdrop) {
-            gsap.fromTo(
-              backdrop,
-              { yPercent: -6, scale: 1.08 },
-              {
-                yPercent: 6,
-                scale: 1.08,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: ".app-plinth",
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.2,
-                },
-              },
-            );
-          }
-        },
-      );
-
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (

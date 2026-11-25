@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Check, X } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { GYM, type ModalidadeId, type ShiftId } from "../data/gym";
@@ -33,8 +33,11 @@ export function BookingModal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-  const shouldReduceMotion = useReducedMotion();
-  const { stopScroll, startScroll } = useSmoothScroll();
+  const {
+    reducedMotion: shouldReduceMotion,
+    stopScroll,
+    startScroll,
+  } = useSmoothScroll();
 
   useEffect(() => {
     if (open) {

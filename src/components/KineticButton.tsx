@@ -1,9 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
-import {
-  gsap,
-  isFinePointer,
-  isReducedMotionPreferred,
-} from "../lib/gsapSetup";
+import { gsap, isFinePointer } from "../lib/gsapSetup";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface KineticButtonProps {
   children: ReactNode;
@@ -29,10 +26,11 @@ export function KineticButton({
   ariaLabel,
 }: KineticButtonProps) {
   const elRef = useRef<HTMLElement>(null);
+  const { reducedMotion } = useSmoothScroll();
 
   useEffect(() => {
     const el = elRef.current;
-    if (!el || isReducedMotionPreferred() || !isFinePointer()) return;
+    if (!el || reducedMotion || !isFinePointer()) return;
 
     const xTo = gsap.quickTo(el, "x", { duration: 0.42, ease: "power3.out" });
     const yTo = gsap.quickTo(el, "y", { duration: 0.42, ease: "power3.out" });
@@ -58,7 +56,7 @@ export function KineticButton({
       el.removeEventListener("pointerleave", handleLeave);
       gsap.set(el, { clearProps: "x,y" });
     };
-  }, [magneticStrength]);
+  }, [magneticStrength, reducedMotion]);
 
   const innerContent = (
     <span className="roll-label inline-flex items-center justify-center gap-1.5">

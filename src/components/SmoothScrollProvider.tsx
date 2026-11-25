@@ -8,16 +8,30 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
   ScrollTrigger,
 } from "../lib/gsapSetup";
 import { createLenisGsapBridge } from "../lib/lenisController";
 
+const STORAGE_KEY = "vip-reduce-motion";
+
+function readInitialReducedMotion(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export interface SmoothScrollApi {
+  reducedMotion: boolean;
+  toggleReducedMotion: () => void;
   stopScroll: () => void;
   startScroll: () => void;
   scrollTo: (target: string | number | HTMLElement) => void;
@@ -27,6 +41,8 @@ export interface SmoothScrollApi {
 const fallbackVelocityRef: MutableRefObject<number> = { current: 0 };
 
 const SmoothScrollContext = createContext<SmoothScrollApi>({
+  reducedMotion: false,
+  toggleReducedMotion: () => {},
   stopScroll: () => {},
   startScroll: () => {},
   scrollTo: () => {},
@@ -38,16 +54,30 @@ export function useSmoothScroll(): SmoothScrollApi {
 }
 
 export function SmoothScrollProvider({ children }: { children: ReactNode }) {
+  const [reducedMotion, setReducedMotion] = useState<boolean>(
+    readInitialReducedMotion,
+  );
   const lenisRef = useRef<Lenis | null>(null);
   const velocityRef = useRef<number>(0);
   const lockCountRef = useRef<number>(0);
 
   useEffect(() => {
+    document.documentElement.dataset.reducedMotion = reducedMotion
+      ? "true"
+      : "false";
+    try {
+      window.localStorage.setItem(STORAGE_KEY, String(reducedMotion));
+    } catch {
+      // Ignore storage errors in restricted contexts.
+    }
+  }, [reducedMotion]);
+
+  useEffect(() => {
     ensureGsapRegistered();
-    const reducedMotion = isReducedMotionPreferred();
+    const shouldSkipLenis = reducedMotion || !isBrowserVisualRuntime();
 
     const bridge = createLenisGsapBridge<Lenis>({
-      reducedMotion,
+      reducedMotion: shouldSkipLenis,
       createLenis: () =>
         new Lenis({
           autoRaf: false,
@@ -55,7 +85,8 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
           smoothWheel: true,
           wheelMultiplier: 0.92,
           anchors: true,
-          respectReducedMotion: true,
+          // Explicit in-site "Reduzir movimento" toggle controls motion so Windows taskbar settings don't kill page animations.
+          respectReducedMotion: false,
         }),
       ticker: gsap.ticker,
       onScrollTriggerUpdate: (instance) => {
@@ -65,6 +96,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     });
 
     lenisRef.current = bridge.lenis;
+    if (bridge.lenis && lockCountRef.current > 0) {
+      bridge.lenis.stop();
+    }
 
     const handleRefresh = () => {
       ScrollTrigger.refresh();
@@ -81,6 +115,10 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
       velocityRef.current = 0;
       bridge.destroy();
     };
+  }, [reducedMotion]);
+
+  const toggleReducedMotion = useCallback(() => {
+    setReducedMotion((prev) => !prev);
   }, []);
 
   const stopScroll = useCallback(() => {
@@ -113,8 +151,15 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const api = useMemo<SmoothScrollApi>(
-    () => ({ stopScroll, startScroll, scrollTo, velocityRef }),
-    [stopScroll, startScroll, scrollTo],
+    () => ({
+      reducedMotion,
+      toggleReducedMotion,
+      stopScroll,
+      startScroll,
+      scrollTo,
+      velocityRef,
+    }),
+    [reducedMotion, toggleReducedMotion, stopScroll, startScroll, scrollTo],
   );
 
   return (

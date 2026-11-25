@@ -5,10 +5,11 @@ import { buildDirectWhatsAppUrl } from "../lib/booking";
 import {
   ensureGsapRegistered,
   gsap,
-  isReducedMotionPreferred,
+  isBrowserVisualRuntime,
   useGSAP,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
+import { useSmoothScroll } from "./SmoothScrollProvider";
 
 export interface ExperienceSectionProps {
   onOpenBooking: () => void;
@@ -27,136 +28,130 @@ const PARALLAX_OFFSETS = [-44, 52, -58, 42, -48, 56] as const;
 
 export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
+  const { reducedMotion } = useSmoothScroll();
 
   useGSAP(
     () => {
       ensureGsapRegistered();
-      if (isReducedMotionPreferred()) return;
+      if (reducedMotion || !isBrowserVisualRuntime()) return;
 
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const statement = sectionRef.current?.querySelector(".exp-statement");
-        if (statement) {
-          gsap.fromTo(
-            statement,
-            { y: 34, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.95,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: statement,
-                start: "top 86%",
-                once: true,
-              },
-            },
-          );
-        }
-
-        const lockup = sectionRef.current?.querySelector(".exp-lockup");
-        if (lockup) {
-          gsap.fromTo(
-            lockup,
-            { y: 30, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.95,
-              ease: "power4.out",
-              scrollTrigger: {
-                trigger: lockup,
-                start: "top 84%",
-                once: true,
-              },
-            },
-          );
-        }
-
-        // Phive-style clip-path curtain reveal + inner image zoom settle
-        const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
-        figures.forEach((figure) => {
-          const img = figure.querySelector("img");
-          const tl = gsap.timeline({
+      const statement = sectionRef.current?.querySelector(".exp-statement");
+      if (statement) {
+        gsap.fromTo(
+          statement,
+          { y: 34, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power4.out",
             scrollTrigger: {
-              trigger: figure,
-              start: "top 88%",
+              trigger: statement,
+              start: "top 86%",
               once: true,
             },
-          });
+          },
+        );
+      }
 
-          tl.fromTo(
-            figure,
-            { clipPath: "inset(0 0 100% 0)" },
-            {
-              clipPath: "inset(0 0 0% 0)",
-              duration: 1.05,
-              ease: "power4.out",
-              clearProps: "clipPath",
+      const lockup = sectionRef.current?.querySelector(".exp-lockup");
+      if (lockup) {
+        gsap.fromTo(
+          lockup,
+          { y: 30, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            ease: "power4.out",
+            scrollTrigger: {
+              trigger: lockup,
+              start: "top 84%",
+              once: true,
             },
-          );
+          },
+        );
+      }
 
-          if (img) {
-            tl.fromTo(
-              img,
-              { scale: 1.12 },
-              { scale: 1, duration: 1.15, ease: "power3.out" },
-              0,
-            );
-          }
+      // Phive-style clip-path curtain reveal + inner image zoom settle
+      const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
+      figures.forEach((figure) => {
+        const img = figure.querySelector("img");
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: figure,
+            start: "top 88%",
+            once: true,
+          },
         });
 
-        const pillars = gsap.utils.toArray<HTMLElement>(".exp-pillar-item");
-        if (pillars.length > 0) {
-          gsap.fromTo(
-            pillars,
-            { y: 22, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.75,
-              ease: "power3.out",
-              stagger: 0.075,
-              scrollTrigger: {
-                trigger: pillars[0],
-                start: "top 88%",
-                once: true,
-              },
-            },
+        tl.fromTo(
+          figure,
+          { clipPath: "inset(0 0 100% 0)" },
+          {
+            clipPath: "inset(0 0 0% 0)",
+            duration: 1.05,
+            ease: "power4.out",
+            clearProps: "clipPath",
+          },
+        );
+
+        if (img) {
+          tl.fromTo(
+            img,
+            { scale: 1.12 },
+            { scale: 1, duration: 1.15, ease: "power3.out" },
+            0,
           );
         }
       });
 
+      const pillars = gsap.utils.toArray<HTMLElement>(".exp-pillar-item");
+      if (pillars.length > 0) {
+        gsap.fromTo(
+          pillars,
+          { y: 22, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: "power3.out",
+            stagger: 0.075,
+            scrollTrigger: {
+              trigger: pillars[0],
+              start: "top 88%",
+              once: true,
+            },
+          },
+        );
+      }
+
       // Desktop-only multi-speed sparse photo parallax (Phive Clubs signature depth)
-      mm.add(
-        "(min-width: 1024px) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
-          figures.forEach((figure, index) => {
-            const offset = PARALLAX_OFFSETS[index] ?? 40;
-            gsap.fromTo(
-              figure,
-              { y: offset },
-              {
-                y: -offset,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: figure,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.15,
-                  invalidateOnRefresh: true,
-                },
+      const mm = gsap.matchMedia();
+      mm.add("(min-width: 1024px)", () => {
+        figures.forEach((figure, index) => {
+          const offset = PARALLAX_OFFSETS[index] ?? 40;
+          gsap.fromTo(
+            figure,
+            { y: offset },
+            {
+              y: -offset,
+              ease: "none",
+              scrollTrigger: {
+                trigger: figure,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.15,
+                invalidateOnRefresh: true,
               },
-            );
-          });
-        },
-      );
+            },
+          );
+        });
+      });
 
       return () => mm.revert();
     },
-    { scope: sectionRef },
+    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
   );
 
   return (
