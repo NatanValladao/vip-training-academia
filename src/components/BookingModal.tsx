@@ -120,7 +120,7 @@ export function BookingModal({
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-black/75"
+            className="fixed inset-0 bg-black/85"
           />
 
           <motion.div
@@ -228,7 +228,7 @@ export function BookingModal({
                     }}
                     aria-invalid={error ? "true" : "false"}
                     aria-describedby={error ? "booking-name-error" : undefined}
-                    className="mt-2 w-full border border-[var(--border-hairline)] bg-[var(--surface-obsidian)] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/65 focus:border-[var(--accent-crimson)] focus:outline-none"
+                    className="mt-2 w-full border border-[var(--border-hairline)] bg-[var(--surface-obsidian)] px-4 py-3 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-secondary)]/80 focus:border-[var(--accent-crimson)] focus:outline-none"
                   />
                   {error && (
                     <p

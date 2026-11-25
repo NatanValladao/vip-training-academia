@@ -5,7 +5,7 @@
   --color-elevated: #141418;
   --color-crimson: #d40a18;
   --color-crimson-deep: #b00713;
-  --color-accent-crimson: #f01e2b;
+  --color-accent-crimson: #ff3340;
   --color-ink-primary: #f4f4f6;
   --color-ink-secondary: #b2b2bc;
   --color-ink-crimson-muted: #ffe3e5;
@@ -25,7 +25,7 @@
   --surface-elevated: #141418;
   --surface-crimson: #d40a18;
   --surface-crimson-deep: #b00713;
-  --accent-crimson: #f01e2b;
+  --accent-crimson: #ff3340;
   --ink-primary: #f4f4f6;
   --ink-secondary: #b2b2bc;
   --ink-on-crimson-muted: #ffe3e5;
@@ -113,13 +113,13 @@
     border-color 180ms var(--ease-out);
 }
 
-.pressable:active {
-  transform: scale(0.97);
-}
-
 @media (hover: hover) and (pointer: fine) {
   .hover-lift {
-    transition: transform 240ms var(--ease-out);
+    transition:
+      transform 240ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
   }
 
   .hover-lift:hover {
@@ -135,12 +135,22 @@
   }
 
   .hover-circle-zoom {
-    transition: transform 320ms var(--ease-out);
+    transition:
+      transform 320ms var(--ease-out),
+      background-color 180ms var(--ease-out),
+      color 180ms var(--ease-out),
+      border-color 180ms var(--ease-out);
   }
 
   .hover-circle-zoom:hover {
     transform: scale(1.05);
   }
+}
+
+.pressable:active,
+.pressable.hover-lift:active,
+.pressable.hover-circle-zoom:active {
+  transform: scale(0.97);
 }
 
 @keyframes marquee-scroll {

@@ -8,11 +8,11 @@ export interface ExperienceSectionProps {
 
 const DESKTOP_GRID_PLACEMENTS = [
   "lg:col-start-1 lg:col-span-3 lg:row-start-1 aspect-[4/5]",
-  "lg:col-start-8 lg:col-span-3 lg:row-start-1 lg:mt-16 aspect-[3/4]",
-  "lg:col-start-2 lg:col-span-2 lg:row-start-2 lg:mt-10 aspect-square",
-  "lg:col-start-9 lg:col-span-2 lg:row-start-2 lg:mt-24 aspect-[4/5]",
-  "lg:col-start-1 lg:col-span-3 lg:row-start-3 aspect-[16/11]",
-  "lg:col-start-7 lg:col-span-3 lg:row-start-3 lg:mt-12 aspect-[4/3]",
+  "lg:col-start-8 lg:col-span-3 lg:row-start-1 lg:mt-16 aspect-[3/2]",
+  "lg:col-start-1 lg:col-span-3 lg:row-start-2 lg:mt-10 aspect-[3/2]",
+  "lg:col-start-9 lg:col-span-2 lg:row-start-2 lg:mt-20 aspect-[3/4]",
+  "lg:col-start-1 lg:col-span-3 lg:row-start-3 aspect-[3/4]",
+  "lg:col-start-8 lg:col-span-3 lg:row-start-3 lg:mt-12 aspect-[3/4]",
 ] as const;
 
 export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
@@ -33,8 +33,8 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
 
       {/* Sparse asymmetrical 10-column editorial photo grid + sticky center lockup */}
       <div className="relative mx-auto mt-16 max-w-[1440px] px-5 sm:mt-24 sm:px-8">
-        {/* Sticky center lockup on desktop, leading editorial centerpiece on mobile */}
-        <div className="relative z-20 mx-auto max-w-2xl py-6 text-center lg:sticky lg:top-[24vh] lg:py-0">
+        {/* Sticky center lockup on desktop with obsidian backdrop protection against scrolling photos */}
+        <div className="relative z-20 mx-auto max-w-xl py-6 text-center lg:sticky lg:top-[22vh] lg:bg-[var(--surface-obsidian)]/90 lg:px-8 lg:py-8">
           <div className="relative inline-block">
             <h2
               id="experiencia-heading"

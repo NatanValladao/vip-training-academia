@@ -39,7 +39,7 @@ describe("FloatingDock and dockTheme", () => {
     );
   });
 
-  test("opens bottom-up drawer on menu click, closes on Escape, and restores focus to trigger", async () => {
+  test("opens bottom-up drawer, moves focus inside drawer, traps Tab, closes on Escape, and restores focus to trigger", async () => {
     const user = userEvent.setup();
     render(
       <FloatingDock activeBandSurface="obsidian" onOpenBooking={vi.fn()} />,
@@ -49,14 +49,18 @@ describe("FloatingDock and dockTheme", () => {
     await user.click(menuButton);
 
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
-    expect(
-      screen.getByRole("navigation", { name: /navegação principal/i }),
-    ).toBeInTheDocument();
+    const nav = screen.getByRole("navigation", {
+      name: /navegação principal/i,
+    });
+    expect(nav).toBeInTheDocument();
+    expect(nav.contains(document.activeElement)).toBe(true);
+    expect(document.body.style.overflow).toBe("hidden");
 
     await user.keyboard("{Escape}");
 
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
     expect(menuButton).toHaveFocus();
+    expect(document.body.style.overflow).toBe("");
   });
 
   test("closes drawer and invokes onOpenBooking from drawer CTA and dock AGENDAR button", async () => {

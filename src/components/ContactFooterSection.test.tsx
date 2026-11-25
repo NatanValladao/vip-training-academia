@@ -13,6 +13,7 @@ describe("AppBenefitsSection and ContactFooterSection", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: /seu treino no celular/i }),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/\bunidade\b/i)).not.toBeInTheDocument();
     expect(screen.getByText("Wellhub (Gympass)")).toBeInTheDocument();
     expect(screen.getByText("TotalPass")).toBeInTheDocument();
 

@@ -25,6 +25,8 @@ export function FloatingDock({
 }: FloatingDockProps) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const firstDrawerActionRef = useRef<HTMLButtonElement>(null);
   const shouldReduceMotion = useReducedMotion();
 
   const dockSurface = resolveDockTheme(activeBandSurface);
@@ -33,19 +35,46 @@ export function FloatingDock({
   useEffect(() => {
     if (!drawerOpen) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    firstDrawerActionRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
         setDrawerOpen(false);
         menuButtonRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab" && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
   }, [drawerOpen]);
 
   const handleOpenBookingFromDrawer = () => {
+    // Move focus to the persistent menu trigger before drawer unmounts so BookingModal restores cleanly on close.
+    menuButtonRef.current?.focus();
     setDrawerOpen(false);
     onOpenBooking();
   };
@@ -57,105 +86,10 @@ export function FloatingDock({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-4 z-40 flex flex-col items-center px-3 pointer-events-none"
+      className="fixed inset-x-0 bottom-4 z-40 flex flex-col-reverse items-center px-3 pointer-events-none"
       style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
     >
-      <AnimatePresence>
-        {drawerOpen && (
-          <>
-            <motion.div
-              key="dock-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-              onClick={() => setDrawerOpen(false)}
-              aria-hidden="true"
-              className="fixed inset-0 bg-black/55 pointer-events-auto"
-            />
-            <motion.nav
-              key="dock-drawer"
-              id="navegacao-principal"
-              aria-label="Navegação principal"
-              initial={
-                shouldReduceMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 12, scale: 0.97 }
-              }
-              animate={{
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] },
-              }}
-              exit={
-                shouldReduceMotion
-                  ? { opacity: 0, transition: { duration: 0.14 } }
-                  : {
-                      opacity: 0,
-                      y: 8,
-                      scale: 0.98,
-                      transition: { duration: 0.17, ease: [0.23, 1, 0.32, 1] },
-                    }
-              }
-              style={{ transformOrigin: "bottom center" }}
-              className="relative z-10 mb-2 w-full max-w-[360px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-[0_24px_56px_rgba(0,0,0,0.65)] pointer-events-auto"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
-                <BrandMark variant="brand" showMonogram />
-                <span className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
-                  {GYM.city}
-                </span>
-              </div>
-
-              <div className="border-b border-[var(--border-hairline)] p-4">
-                <button
-                  type="button"
-                  onClick={handleOpenBookingFromDrawer}
-                  className="pressable w-full cursor-pointer rounded-full bg-[var(--surface-crimson)] px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
-                >
-                  Agendar Aula Experimental
-                </button>
-              </div>
-
-              <ul className="divide-y divide-[var(--border-hairline)]">
-                {NAV_LINKS.map((item) => (
-                  <li key={item.href}>
-                    <a
-                      href={item.href}
-                      onClick={() => setDrawerOpen(false)}
-                      className="flex items-center justify-between px-5 py-3.5 font-display text-2xl font-bold tracking-[0.01em] text-[var(--ink-primary)] transition-[color,background-color] duration-150 hover:bg-white/[0.04] hover:text-[var(--accent-crimson)]"
-                    >
-                      <span>{item.label}</span>
-                      <ArrowUpRight className="h-4 w-4 opacity-60" aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] px-5 py-3 text-xs text-[var(--ink-secondary)]">
-                <a
-                  href={buildDirectWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="tabular-nums font-medium text-[var(--ink-primary)] hover:underline"
-                >
-                  WhatsApp {GYM.whatsappDisplay}
-                </a>
-                <a
-                  href={GYM.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--ink-primary)] hover:underline"
-                >
-                  {GYM.instagramHandle}
-                </a>
-              </div>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
-
+      {/* Dock sits first in DOM order so Tab naturally flows forward into the opened drawer */}
       <div
         data-testid="floating-dock"
         data-dock-surface={dockSurface}
@@ -219,6 +153,107 @@ export function FloatingDock({
           Agendar
         </button>
       </div>
+
+      <AnimatePresence>
+        {drawerOpen && (
+          <>
+            <motion.div
+              key="dock-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              onClick={() => {
+                setDrawerOpen(false);
+                menuButtonRef.current?.focus();
+              }}
+              aria-hidden="true"
+              className="fixed inset-0 bg-black/60 pointer-events-auto"
+            />
+            <motion.nav
+              ref={drawerRef}
+              key="dock-drawer"
+              id="navegacao-principal"
+              aria-label="Navegação principal"
+              initial={
+                shouldReduceMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, y: 12, scale: 0.97 }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] },
+              }}
+              exit={
+                shouldReduceMotion
+                  ? { opacity: 0, transition: { duration: 0.14 } }
+                  : {
+                      opacity: 0,
+                      y: 8,
+                      scale: 0.98,
+                      transition: { duration: 0.17, ease: [0.23, 1, 0.32, 1] },
+                    }
+              }
+              style={{ transformOrigin: "bottom center" }}
+              className="relative z-10 mb-2 w-full max-w-[360px] border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-[var(--ink-primary)] shadow-[0_24px_56px_rgba(0,0,0,0.65)] pointer-events-auto"
+            >
+              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] px-5 py-4">
+                <BrandMark variant="brand" showMonogram />
+                <span className="text-xs font-medium uppercase tracking-[0.08em] text-[var(--ink-secondary)]">
+                  {GYM.city}
+                </span>
+              </div>
+
+              <div className="border-b border-[var(--border-hairline)] p-4">
+                <button
+                  ref={firstDrawerActionRef}
+                  type="button"
+                  onClick={handleOpenBookingFromDrawer}
+                  className="pressable w-full cursor-pointer rounded-full bg-[var(--surface-crimson)] px-5 py-3 text-center text-xs font-bold uppercase tracking-[0.1em] text-[var(--ink-primary)] hover:bg-[var(--surface-crimson-deep)]"
+                >
+                  Agendar Aula Experimental
+                </button>
+              </div>
+
+              <ul className="divide-y divide-[var(--border-hairline)]">
+                {NAV_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={() => setDrawerOpen(false)}
+                      className="flex items-center justify-between px-5 py-3.5 font-display text-2xl font-bold tracking-[0.01em] text-[var(--ink-primary)] transition-[color,background-color] duration-150 hover:bg-white/[0.04] hover:text-[var(--accent-crimson)]"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowUpRight className="h-4 w-4 opacity-60" aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] px-5 py-3 text-xs text-[var(--ink-secondary)]">
+                <a
+                  href={buildDirectWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tabular-nums font-medium text-[var(--ink-primary)] hover:underline"
+                >
+                  WhatsApp {GYM.whatsappDisplay}
+                </a>
+                <a
+                  href={GYM.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[var(--ink-primary)] hover:underline"
+                >
+                  {GYM.instagramHandle}
+                </a>
+              </div>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -5,23 +5,31 @@ import { BoldTakeoverSection } from "./BoldTakeoverSection";
 import { ModalidadesSection } from "./ModalidadesSection";
 
 describe("BoldTakeoverSection and ModalidadesSection", () => {
-  test("renders BoldTakeoverSection with TREINO, Vem, and FORTE on crimson band", () => {
+  test("renders BoldTakeoverSection with crimson typography band and obsidian bleed exit", () => {
     const { container } = render(<BoldTakeoverSection />);
-    const section = container.querySelector("section");
-    expect(section).toHaveAttribute("data-dock-band", "crimson");
+    expect(
+      container.querySelector('[data-dock-band="crimson"]'),
+    ).toBeInTheDocument();
+    expect(
+      container.querySelector('[data-dock-band="obsidian"]'),
+    ).toBeInTheDocument();
     expect(screen.getByText("TREINO")).toBeInTheDocument();
     expect(screen.getByText("Vem")).toBeInTheDocument();
     expect(screen.getByText("FORTE")).toBeInTheDocument();
   });
 
-  test("renders all 4 glossary Modalidades with category tags and calls onSelectModalidade with exact id", async () => {
+  test("renders all 4 glossary Modalidades as semantic articles with h3 headings and calls onSelectModalidade", async () => {
     const user = userEvent.setup();
     const onSelectModalidade = vi.fn();
-    render(<ModalidadesSection onSelectModalidade={onSelectModalidade} />);
+    const { container } = render(
+      <ModalidadesSection onSelectModalidade={onSelectModalidade} />,
+    );
 
     expect(
       screen.getByRole("heading", { level: 2, name: /modalidades/i }),
     ).toBeInTheDocument();
+    expect(container.querySelectorAll("article").length).toBe(4);
+    expect(container.querySelector("button h3")).toBeNull();
 
     const expected: Array<[string, string, string]> = [
       ["Treinamento Personalizado", "EXCLUSIVO", "personalizado"],
@@ -32,9 +40,10 @@ describe("BoldTakeoverSection and ModalidadesSection", () => {
 
     for (const [name, tag, id] of expected) {
       expect(screen.getByText(tag)).toBeInTheDocument();
-      const cardButton = screen.getByRole("button", {
-        name: new RegExp(name, "i"),
-      });
+      expect(
+        screen.getByRole("heading", { level: 3, name }),
+      ).toBeInTheDocument();
+      const cardButton = screen.getByRole("button", { name });
       await user.click(cardButton);
       expect(onSelectModalidade).toHaveBeenLastCalledWith(id);
     }

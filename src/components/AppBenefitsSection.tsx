@@ -46,7 +46,7 @@ export function AppBenefitsSection({
           {/* Corporate wellness benefits */}
           <div className="mt-8 border-y border-[var(--border-hairline)] py-5">
             <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-              Convênios aceitos na unidade
+              Benefícios corporativos aceitos
             </p>
             <div className="mt-3 flex flex-wrap gap-3">
               {GYM.benefits.map((benefit) => (

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test } from "vitest";
 import { App } from "./App";
@@ -33,19 +33,21 @@ describe("App full assembly", () => {
       screen.getByRole("button", { name: /treinamento integrado/i }),
     );
 
+    const dialog = screen.getByRole("dialog", {
+      name: /agendar aula experimental/i,
+    });
+    expect(dialog).toBeInTheDocument();
     expect(
-      screen.getByRole("dialog", { name: /agendar aula experimental/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Treinamento Integrado" }),
+      within(dialog).getByRole("button", { name: "Treinamento Integrado" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("opening BookingModal from inside the bottom-up drawer closes the drawer cleanly", async () => {
+  test("opening BookingModal from inside the bottom-up drawer closes drawer and restores focus to menu button on Escape", async () => {
     const user = userEvent.setup();
     render(<App />);
 
-    await user.click(screen.getByRole("button", { name: /abrir menu/i }));
+    const menuButton = screen.getByRole("button", { name: /abrir menu/i });
+    await user.click(menuButton);
     const nav = screen.getByRole("navigation", {
       name: /navegação principal/i,
     });
@@ -61,5 +63,13 @@ describe("App full assembly", () => {
         screen.queryByRole("navigation", { name: /navegação principal/i }),
       ).not.toBeInTheDocument();
     });
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: /agendar aula experimental/i }),
+      ).not.toBeInTheDocument();
+    });
+    expect(menuButton).toHaveFocus();
   });
 });

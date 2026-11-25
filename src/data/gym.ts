@@ -73,7 +73,7 @@ export const GYM = {
       summary:
         "Prescrição individual montada a partir dos seus objetivos, com ajuste de carga, postura e cadência em cada sessão.",
       image: "/images/mod-personalizado.jpg",
-      alt: "Treinador orientando execução de exercício em estúdio escuro",
+      alt: "Atleta realizando remada unilateral com halter apoiado no rack sob luz direcional escura",
       icon: "user-check",
     },
     {
@@ -83,7 +83,7 @@ export const GYM = {
       summary:
         "Progressão estruturada para força e hipertrofia, ficha atualizada no celular e correção técnica direto na sala.",
       image: "/images/mod-musculacao.jpg",
-      alt: "Atleta realizando treino de musculação com halteres sob iluminação dramática",
+      alt: "Atleta segurando barra olímpica carregada com anilhas vermelhas de 25 quilos em ambiente escuro",
       icon: "dumbbell",
     },
     {
@@ -93,7 +93,7 @@ export const GYM = {
       summary:
         "Circuitos de mobilidade, resistência e potência voltados para fôlego, estabilidade e agilidade fora da academia.",
       image: "/images/mod-funcional.jpg",
-      alt: "Treino funcional de alta intensidade com corda e kettlebell em ambiente escuro",
+      alt: "Atleta posicionado sobre dois kettlebells diante de caixas pliométricas e parede vermelha",
       icon: "flame",
     },
     {
@@ -103,7 +103,7 @@ export const GYM = {
       summary:
         "Combinação de força e trabalho metabólico dosada para quem busca condicionamento completo sem rotina engessada.",
       image: "/images/mod-integrado.jpg",
-      alt: "Sessão de condicionamento físico integrado com barra olímpica",
+      alt: "Retrato em preto e branco de atleta executando barra fixa em academia escura",
       icon: "activity",
     },
   ] satisfies Modalidade[],
@@ -133,63 +133,63 @@ export const GYM = {
     hero: [
       {
         src: "/images/hero-1.jpg",
-        alt: "Atleta concentrado com barra olímpica em sala de treino com iluminação contrastada",
+        alt: "Atleta concentrado diante de barra olímpica carregada sob foco de luz em sala escura",
       },
       {
         src: "/images/hero-2.jpg",
-        alt: "Movimento dinâmico de treino funcional em ambiente escuro de academia",
+        alt: "Atleta em treino funcional intenso com corda naval em ambiente arquitetônico",
       },
     ] satisfies [ImageAsset, ImageAsset],
     experience: [
       {
         src: "/images/exp-1.jpg",
-        alt: "Halteres alinhados em rack escuro de musculação",
+        alt: "Gaiola de agachamento, banco e suporte de halteres em fotografia preto e branco",
       },
       {
         src: "/images/exp-2.jpg",
-        alt: "Detalhe de anilhas metálicas em barra olímpica",
+        alt: "Salão escuro de musculação com fileiras de bancos, espelhos e halteres",
       },
       {
         src: "/images/exp-3.jpg",
-        alt: "Treino de força focado com luz direcional",
+        alt: "Detalhe em foco fechado de fileira de halteres pretos com pegada recartilhada",
       },
       {
         src: "/images/exp-4.jpg",
-        alt: "Área de treinamento funcional com kettlebells",
+        alt: "Barras W organizadas em suporte projetando sombras geométricas no piso",
       },
       {
         src: "/images/exp-5.jpg",
-        alt: "Preparação com magnésio antes de série pesada",
+        alt: "Vista superior de bola funcional vermelha de 55 quilos ao lado de barra com anilha preta",
       },
       {
         src: "/images/exp-6.jpg",
-        alt: "Equipamentos de musculação em sala de treino escura",
+        alt: "Detalhe em preto e branco de halteres cromados alinhados no rack",
       },
     ] satisfies ImageAsset[],
     takeoverBleed: {
       src: "/images/takeover-bleed.jpg",
-      alt: "Silhueta atlética em treino de força sob luz lateral intensa",
+      alt: "Interior escuro de academia com iluminação linear no teto e fileiras de máquinas pretas",
     } satisfies ImageAsset,
     appBackdrop: {
       src: "/images/app-backdrop.jpg",
-      alt: "Textura escura de anilhas e barras em fundo de treino",
+      alt: "Halter de ferro envolto por nuvem de magnésio sobre fundo preto",
     } satisfies ImageAsset,
     socials: [
       {
         src: "/images/social-1.jpg",
-        alt: "Bastidores de treino no Instagram da VIP Training",
+        alt: "Atleta preparando levantamento terra com barra em iluminação contrastada",
       },
       {
         src: "/images/social-2.jpg",
-        alt: "Atendimento rápido pelo WhatsApp da academia",
+        alt: "Atleta com fones de ouvido ao lado de rack de halteres e colunas vermelhas",
       },
       {
         src: "/images/social-3.jpg",
-        alt: "Agendamento de aula experimental pelo Tecnofit",
+        alt: "Fileira de kettlebells pretos com alças cromadas sobre piso emborrachado",
       },
       {
         src: "/images/social-4.jpg",
-        alt: "Localização da VIP Training no Loteamento Cesinha em Cordeiro",
+        alt: "Detalhe em close de bola de treino funcional preta com costura lateral",
       },
     ] satisfies [ImageAsset, ImageAsset, ImageAsset, ImageAsset],
   },
