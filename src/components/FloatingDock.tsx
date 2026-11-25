@@ -206,7 +206,7 @@ export function FloatingDock({
             data-state={animState}
             data-lenis-prevent
             aria-label="Navegação principal"
-            className="dock-monolith relative z-10 w-full max-w-[340px] overflow-hidden border border-b-0 border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] shadow-[0_-24px_64px_rgba(0,0,0,0.75)] pointer-events-auto"
+            className="dock-monolith relative z-10 max-h-[calc(100svh-88px)] w-full max-w-[340px] overflow-x-hidden overflow-y-auto border border-b-0 border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] shadow-[0_-24px_64px_rgba(0,0,0,0.75)] pointer-events-auto"
           >
             {/* Row 0: Slim top city strip (mirrors Phive's slim top header bar) */}
             <div className="relative flex items-center justify-center gap-3 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">

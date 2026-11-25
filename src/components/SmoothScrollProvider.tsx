@@ -64,6 +64,9 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   const bridgeRef = useRef<LenisBridge<Lenis> | null>(null);
   const velocityRef = useRef<number>(0);
   const lockCountRef = useRef<number>(0);
+  const pendingScrollTargetRef = useRef<string | number | HTMLElement | null>(
+    null,
+  );
 
   useEffect(() => {
     document.documentElement.dataset.reducedMotion = reducedMotion
@@ -139,10 +142,24 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     lockCountRef.current = Math.max(0, lockCountRef.current - 1);
     if (lockCountRef.current === 0) {
       bridgeRef.current?.lenis?.start();
+      // Run any scroll requested while an overlay was closing AFTER lenis.start() (which resets animations).
+      const pending = pendingScrollTargetRef.current;
+      pendingScrollTargetRef.current = null;
+      if (pending !== null) {
+        if (bridgeRef.current) {
+          bridgeRef.current.scrollTo(pending);
+        } else {
+          scrollNativeTo(pending);
+        }
+      }
     }
   }, []);
 
   const scrollTo = useCallback((target: string | number | HTMLElement) => {
+    if (lockCountRef.current > 0) {
+      pendingScrollTargetRef.current = target;
+      return;
+    }
     if (bridgeRef.current) {
       bridgeRef.current.scrollTo(target);
       return;
