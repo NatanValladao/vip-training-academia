@@ -208,11 +208,17 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
             a Sáb
           </p>
 
-          <div className="hero-support mt-10 flex flex-col items-center gap-5">
+          <div className="hero-support mt-10 flex flex-col items-center gap-4">
             <KineticButton
               onClick={onOpenBooking}
-              magneticStrength={0.18}
-              className="cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/45 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)] sm:px-12 sm:py-6"
+              magneticStrength={0.12}
+              icon={
+                <ArrowUpRight
+                  className="h-4 w-4 text-[var(--accent-crimson)]"
+                  aria-hidden="true"
+                />
+              }
+              className="cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
             >
               Agendar aula grátis
             </KineticButton>
@@ -278,8 +284,14 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
 
             <KineticButton
               onClick={onOpenBooking}
-              magneticStrength={0.18}
-              className="shrink-0 cursor-pointer rounded-[100%] border border-[var(--ink-primary)]/85 bg-[var(--surface-obsidian)]/60 px-10 py-5 text-xs font-bold uppercase tracking-[0.16em] text-[var(--ink-primary)] hover:border-[var(--surface-crimson)] hover:bg-[var(--surface-crimson)]"
+              magneticStrength={0.12}
+              icon={
+                <ArrowUpRight
+                  className="h-4 w-4 text-[var(--accent-crimson)]"
+                  aria-hidden="true"
+                />
+              }
+              className="shrink-0 cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
             >
               Agendar aula grátis
             </KineticButton>
