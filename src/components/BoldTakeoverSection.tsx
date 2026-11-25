@@ -1,10 +1,9 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GYM } from "../data/gym";
 import {
   ensureGsapRegistered,
   gsap,
   isBrowserVisualRuntime,
-  useGSAP,
 } from "../lib/gsapSetup";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -18,79 +17,80 @@ export function BoldTakeoverSection() {
   const bleedImgRef = useRef<HTMLImageElement>(null);
   const { reducedMotion } = useSmoothScroll();
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (reducedMotion || !isBrowserVisualRuntime() || !sectionRef.current) {
+      return;
+    }
 
-      const mm = gsap.matchMedia();
+    const mm = gsap.matchMedia(sectionRef);
 
-      // Desktop: Phive-style scroll-pinned kinetic stretch & handoff
-      mm.add("(min-width: 1024px)", () => {
-        if (
-          !pinStageRef.current ||
-          !treinoRef.current ||
-          !vemRef.current ||
-          !forteRef.current
-        ) {
-          return;
-        }
+    // Desktop: Phive-style scroll-pinned kinetic stretch & handoff
+    mm.add("(min-width: 1024px)", () => {
+      if (
+        !pinStageRef.current ||
+        !treinoRef.current ||
+        !vemRef.current ||
+        !forteRef.current
+      ) {
+        return;
+      }
 
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: pinStageRef.current,
-            start: "top top",
-            end: "+=140%",
-            scrub: 1.05,
-            pin: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
-        });
-
-        tl.fromTo(
-          treinoRef.current,
-          { scaleY: 1, yPercent: 0, opacity: 1 },
-          {
-            scaleY: 2.05,
-            transformOrigin: "50% 0%",
-            ease: "none",
-            duration: 0.45,
-          },
-          0,
-        )
-          .fromTo(
-            vemRef.current,
-            { yPercent: 18, rotation: -6 },
-            { yPercent: -42, rotation: -2, ease: "none", duration: 0.55 },
-            0,
-          )
-          .to(
-            treinoRef.current,
-            {
-              scaleY: 0.9,
-              yPercent: -35,
-              opacity: 0.08,
-              ease: "none",
-              duration: 0.35,
-            },
-            0.46,
-          )
-          .fromTo(
-            forteRef.current,
-            { yPercent: 34, scaleY: 1.48 },
-            {
-              yPercent: 0,
-              scaleY: 1,
-              transformOrigin: "50% 100%",
-              ease: "none",
-              duration: 0.52,
-            },
-            0.42,
-          );
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: pinStageRef.current,
+          start: "top top",
+          end: "+=140%",
+          scrub: 1.05,
+          pin: true,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
       });
 
-      // Scrubbed zoom settle on the dark gym photo bleed
+      tl.fromTo(
+        treinoRef.current,
+        { scaleY: 1, yPercent: 0, opacity: 1 },
+        {
+          scaleY: 2.05,
+          transformOrigin: "50% 0%",
+          ease: "none",
+          duration: 0.45,
+        },
+        0,
+      )
+        .fromTo(
+          vemRef.current,
+          { yPercent: 18, rotation: -6 },
+          { yPercent: -42, rotation: -2, ease: "none", duration: 0.55 },
+          0,
+        )
+        .to(
+          treinoRef.current,
+          {
+            scaleY: 0.9,
+            yPercent: -35,
+            opacity: 0.08,
+            ease: "none",
+            duration: 0.35,
+          },
+          0.46,
+        )
+        .fromTo(
+          forteRef.current,
+          { yPercent: 34, scaleY: 1.48 },
+          {
+            yPercent: 0,
+            scaleY: 1,
+            transformOrigin: "50% 100%",
+            ease: "none",
+            duration: 0.52,
+          },
+          0.42,
+        );
+    });
+
+    mm.add("all", () => {
       if (bleedWrapRef.current && bleedImgRef.current) {
         gsap.fromTo(
           bleedImgRef.current,
@@ -109,11 +109,10 @@ export function BoldTakeoverSection() {
           },
         );
       }
+    });
 
-      return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
+    return () => mm.revert();
+  }, [reducedMotion]);
 
   return (
     <section

@@ -1,11 +1,11 @@
 import { Activity, ArrowUpRight, Dumbbell, Flame, UserCheck } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GYM, type Modalidade, type ModalidadeId } from "../data/gym";
 import {
   ensureGsapRegistered,
   gsap,
   isBrowserVisualRuntime,
-  useGSAP,
+  REVEAL_TOGGLE_ACTIONS,
 } from "../lib/gsapSetup";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -40,11 +40,15 @@ export function ModalidadesSection({
   const sectionRef = useRef<HTMLElement>(null);
   const { reducedMotion } = useSmoothScroll();
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (reducedMotion || !isBrowserVisualRuntime() || !sectionRef.current) {
+      return;
+    }
 
+    const mm = gsap.matchMedia(sectionRef);
+
+    mm.add("all", () => {
       // Phive rolling-title character-by-character wave reveal
       const chars = gsap.utils.toArray<HTMLElement>(".mod-title-char");
       if (chars.length > 0) {
@@ -61,8 +65,8 @@ export function ModalidadesSection({
             transformOrigin: "50% 100%",
             scrollTrigger: {
               trigger: ".mod-title-wrap",
-              start: "top 84%",
-              once: true,
+              start: "top 90%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
@@ -72,10 +76,10 @@ export function ModalidadesSection({
       if (echo) {
         gsap.fromTo(
           echo,
-          { scaleY: 1.12, yPercent: 0 },
+          { scaleY: 1.06, yPercent: 0 },
           {
-            scaleY: 1.52,
-            yPercent: -14,
+            scaleY: 1.18,
+            yPercent: -5,
             ease: "none",
             scrollTrigger: {
               trigger: ".mod-title-wrap",
@@ -94,8 +98,8 @@ export function ModalidadesSection({
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: card,
-            start: "top 86%",
-            once: true,
+            start: "top 92%",
+            toggleActions: REVEAL_TOGGLE_ACTIONS,
           },
         });
 
@@ -120,53 +124,52 @@ export function ModalidadesSection({
           );
         }
       });
+    });
 
-      // Desktop dual-speed staggered portrait column parallax (Phive Classes gallery depth)
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        cards.forEach((card, index) => {
-          const media = card.querySelector(".mod-card-media");
-          if (index % 2 === 1) {
-            gsap.fromTo(
-              card,
-              { y: 46 },
-              {
-                y: -46,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.15,
-                  invalidateOnRefresh: true,
-                },
+    // Desktop dual-speed staggered portrait column parallax (Phive Classes gallery depth)
+    mm.add("(min-width: 768px)", () => {
+      const cards = gsap.utils.toArray<HTMLElement>(".mod-card");
+      cards.forEach((card, index) => {
+        const media = card.querySelector(".mod-card-media");
+        if (index % 2 === 1) {
+          gsap.fromTo(
+            card,
+            { y: 46 },
+            {
+              y: -46,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.15,
+                invalidateOnRefresh: true,
               },
-            );
-          }
-          if (media) {
-            gsap.fromTo(
-              media,
-              { yPercent: -5 },
-              {
-                yPercent: 5,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: card,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: 1.2,
-                  invalidateOnRefresh: true,
-                },
+            },
+          );
+        }
+        if (media) {
+          gsap.fromTo(
+            media,
+            { yPercent: -5 },
+            {
+              yPercent: 5,
+              ease: "none",
+              scrollTrigger: {
+                trigger: card,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 1.2,
+                invalidateOnRefresh: true,
               },
-            );
-          }
-        });
+            },
+          );
+        }
       });
+    });
 
-      return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
+    return () => mm.revert();
+  }, [reducedMotion]);
 
   return (
     <section

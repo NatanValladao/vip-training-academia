@@ -1,5 +1,5 @@
 import { ArrowUpRight, Clock, MapPin, Phone } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GYM, type SocialBadge } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
 import {
@@ -7,7 +7,7 @@ import {
   gsap,
   isBrowserVisualRuntime,
   isFinePointer,
-  useGSAP,
+  REVEAL_TOGGLE_ACTIONS,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -49,25 +49,29 @@ export function ContactFooterSection({
     },
   ];
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (reducedMotion || !isBrowserVisualRuntime() || !footerRef.current) {
+      return;
+    }
 
+    const mm = gsap.matchMedia(footerRef);
+
+    mm.add("all", () => {
       const headline = footerRef.current?.querySelector(".footer-hero-lockup");
       if (headline) {
         gsap.fromTo(
           headline,
-          { y: 36, opacity: 0 },
+          { y: 32, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.95,
+            duration: 0.9,
             ease: "power4.out",
             scrollTrigger: {
               trigger: headline,
-              start: "top 85%",
-              once: true,
+              start: "top 92%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
@@ -77,7 +81,7 @@ export function ContactFooterSection({
       if (circles.length > 0) {
         gsap.fromTo(
           circles,
-          { y: 34, scale: 0.94, opacity: 0 },
+          { y: 30, scale: 0.94, opacity: 0 },
           {
             y: 0,
             scale: 1,
@@ -88,66 +92,66 @@ export function ContactFooterSection({
             clearProps: "scale",
             scrollTrigger: {
               trigger: circles[0],
-              start: "top 88%",
-              once: true,
+              start: "top 92%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
       }
+    });
 
-      // Subtle alternating circular depth + magnetic pull on desktop
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 640px)", () => {
-        circles.forEach((circle, index) => {
-          const delta = index % 2 === 0 ? -18 : 22;
-          gsap.fromTo(
-            circle,
-            { y: delta },
-            {
-              y: -delta,
-              ease: "none",
-              scrollTrigger: {
-                trigger: circle,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.15,
-              },
+    // Subtle alternating circular depth on desktop
+    mm.add("(min-width: 640px)", () => {
+      const circles = gsap.utils.toArray<HTMLElement>(".footer-social-badge");
+      circles.forEach((circle, index) => {
+        const delta = index % 2 === 0 ? -18 : 22;
+        gsap.fromTo(
+          circle,
+          { y: delta },
+          {
+            y: -delta,
+            ease: "none",
+            scrollTrigger: {
+              trigger: circle,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.15,
             },
-          );
+          },
+        );
+      });
+    });
+
+    const cleanups: Array<() => void> = [];
+    if (isFinePointer()) {
+      const circles = Array.from(
+        footerRef.current.querySelectorAll<HTMLElement>(".footer-social-badge"),
+      );
+      circles.forEach((circle) => {
+        const xTo = gsap.quickTo(circle, "x", {
+          duration: 0.4,
+          ease: "power3.out",
+        });
+        const onMove = (event: PointerEvent) => {
+          const rect = circle.getBoundingClientRect();
+          const rawX = (event.clientX - rect.left - rect.width / 2) * 0.14;
+          xTo(Math.max(-10, Math.min(10, rawX)));
+        };
+        const onLeave = () => xTo(0);
+        circle.addEventListener("pointermove", onMove);
+        circle.addEventListener("pointerleave", onLeave);
+        cleanups.push(() => {
+          circle.removeEventListener("pointermove", onMove);
+          circle.removeEventListener("pointerleave", onLeave);
         });
       });
+    }
 
-      if (isFinePointer()) {
-        const cleanups: Array<() => void> = [];
-        circles.forEach((circle) => {
-          const xTo = gsap.quickTo(circle, "x", {
-            duration: 0.4,
-            ease: "power3.out",
-          });
-          const onMove = (event: PointerEvent) => {
-            const rect = circle.getBoundingClientRect();
-            const rawX = (event.clientX - rect.left - rect.width / 2) * 0.14;
-            xTo(Math.max(-10, Math.min(10, rawX)));
-          };
-          const onLeave = () => xTo(0);
-          circle.addEventListener("pointermove", onMove);
-          circle.addEventListener("pointerleave", onLeave);
-          cleanups.push(() => {
-            circle.removeEventListener("pointermove", onMove);
-            circle.removeEventListener("pointerleave", onLeave);
-          });
-        });
-
-        return () => {
-          mm.revert();
-          cleanups.forEach((fn) => fn());
-        };
-      }
-
-      return () => mm.revert();
-    },
-    { scope: footerRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
+    return () => {
+      cleanups.forEach((fn) => fn());
+      mm.revert();
+    };
+  }, [reducedMotion]);
 
   return (
     <footer ref={footerRef} id="contato" className="relative">

@@ -1,11 +1,11 @@
 import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GYM } from "../data/gym";
 import {
   ensureGsapRegistered,
   gsap,
   isBrowserVisualRuntime,
-  useGSAP,
+  REVEAL_TOGGLE_ACTIONS,
 } from "../lib/gsapSetup";
 import { BrandMark } from "./BrandMark";
 import { KineticButton } from "./KineticButton";
@@ -28,26 +28,30 @@ export function AppBenefitsSection({
   const sectionRef = useRef<HTMLElement>(null);
   const { reducedMotion } = useSmoothScroll();
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (reducedMotion || !isBrowserVisualRuntime() || !sectionRef.current) {
+      return;
+    }
 
+    const mm = gsap.matchMedia(sectionRef);
+
+    mm.add("all", () => {
       const copyItems = gsap.utils.toArray<HTMLElement>(".app-copy-reveal");
       if (copyItems.length > 0) {
         gsap.fromTo(
           copyItems,
-          { y: 28, opacity: 0 },
+          { y: 26, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.9,
+            duration: 0.85,
             stagger: 0.08,
             ease: "power4.out",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 80%",
-              once: true,
+              start: "top 88%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
@@ -60,63 +64,61 @@ export function AppBenefitsSection({
           { strokeDasharray: 760, strokeDashoffset: 760 },
           {
             strokeDashoffset: 0,
-            duration: 1.15,
+            duration: 1.1,
             stagger: 0.14,
             ease: "power3.out",
             scrollTrigger: {
               trigger: ".app-plinth",
-              start: "top 82%",
-              once: true,
+              start: "top 88%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
+            },
+          },
+        );
+      }
+    });
+
+    mm.add("(min-width: 1024px)", () => {
+      const phone = sectionRef.current?.querySelector(".app-phone-card");
+      const backdrop = sectionRef.current?.querySelector(".app-bg-img");
+
+      if (phone) {
+        gsap.fromTo(
+          phone,
+          { y: 28 },
+          {
+            y: -26,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".app-plinth",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.1,
             },
           },
         );
       }
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        const phone = sectionRef.current?.querySelector(".app-phone-card");
-        const backdrop = sectionRef.current?.querySelector(".app-bg-img");
-
-        if (phone) {
-          gsap.fromTo(
-            phone,
-            { y: 28 },
-            {
-              y: -26,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".app-plinth",
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.1,
-              },
+      if (backdrop) {
+        gsap.fromTo(
+          backdrop,
+          { yPercent: -6, scale: 1.08 },
+          {
+            yPercent: 6,
+            scale: 1.08,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".app-plinth",
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.2,
             },
-          );
-        }
+          },
+        );
+      }
+    });
 
-        if (backdrop) {
-          gsap.fromTo(
-            backdrop,
-            { yPercent: -6, scale: 1.08 },
-            {
-              yPercent: 6,
-              scale: 1.08,
-              ease: "none",
-              scrollTrigger: {
-                trigger: ".app-plinth",
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.2,
-              },
-            },
-          );
-        }
-      });
-
-      return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
+    return () => mm.revert();
+  }, [reducedMotion]);
 
   return (
     <section

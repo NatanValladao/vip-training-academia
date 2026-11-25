@@ -1,12 +1,12 @@
 import { ArrowUpRight } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GYM } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
 import {
   ensureGsapRegistered,
   gsap,
   isBrowserVisualRuntime,
-  useGSAP,
+  REVEAL_TOGGLE_ACTIONS,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -30,25 +30,29 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const { reducedMotion } = useSmoothScroll();
 
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (reducedMotion || !isBrowserVisualRuntime() || !sectionRef.current) {
+      return;
+    }
 
+    const mm = gsap.matchMedia(sectionRef);
+
+    mm.add("all", () => {
       const statement = sectionRef.current?.querySelector(".exp-statement");
       if (statement) {
         gsap.fromTo(
           statement,
-          { y: 34, opacity: 0 },
+          { y: 28, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.95,
+            duration: 0.85,
             ease: "power4.out",
             scrollTrigger: {
               trigger: statement,
-              start: "top 86%",
-              once: true,
+              start: "top 95%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
@@ -58,16 +62,16 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
       if (lockup) {
         gsap.fromTo(
           lockup,
-          { y: 30, opacity: 0 },
+          { y: 26, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.95,
+            duration: 0.85,
             ease: "power4.out",
             scrollTrigger: {
               trigger: lockup,
-              start: "top 84%",
-              once: true,
+              start: "top 92%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
@@ -80,8 +84,8 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: figure,
-            start: "top 88%",
-            once: true,
+            start: "top 92%",
+            toggleActions: REVEAL_TOGGLE_ACTIONS,
           },
         });
 
@@ -90,7 +94,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           { clipPath: "inset(0 0 100% 0)" },
           {
             clipPath: "inset(0 0 0% 0)",
-            duration: 1.05,
+            duration: 1.0,
             ease: "power4.out",
             clearProps: "clipPath",
           },
@@ -100,7 +104,7 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           tl.fromTo(
             img,
             { scale: 1.12 },
-            { scale: 1, duration: 1.15, ease: "power3.out" },
+            { scale: 1, duration: 1.1, ease: "power3.out" },
             0,
           );
         }
@@ -110,49 +114,48 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
       if (pillars.length > 0) {
         gsap.fromTo(
           pillars,
-          { y: 22, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.75,
+            duration: 0.7,
             ease: "power3.out",
-            stagger: 0.075,
+            stagger: 0.065,
             scrollTrigger: {
               trigger: pillars[0],
-              start: "top 88%",
-              once: true,
+              start: "top 95%",
+              toggleActions: REVEAL_TOGGLE_ACTIONS,
             },
           },
         );
       }
+    });
 
-      // Desktop-only multi-speed sparse photo parallax (Phive Clubs signature depth)
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 1024px)", () => {
-        figures.forEach((figure, index) => {
-          const offset = PARALLAX_OFFSETS[index] ?? 40;
-          gsap.fromTo(
-            figure,
-            { y: offset },
-            {
-              y: -offset,
-              ease: "none",
-              scrollTrigger: {
-                trigger: figure,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: 1.15,
-                invalidateOnRefresh: true,
-              },
+    // Desktop-only multi-speed sparse photo parallax (Phive Clubs signature depth)
+    mm.add("(min-width: 1024px)", () => {
+      const figures = gsap.utils.toArray<HTMLElement>(".exp-photo-frame");
+      figures.forEach((figure, index) => {
+        const offset = PARALLAX_OFFSETS[index] ?? 40;
+        gsap.fromTo(
+          figure,
+          { y: offset },
+          {
+            y: -offset,
+            ease: "none",
+            scrollTrigger: {
+              trigger: figure,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 1.15,
+              invalidateOnRefresh: true,
             },
-          );
-        });
+          },
+        );
       });
+    });
 
-      return () => mm.revert();
-    },
-    { scope: sectionRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  );
+    return () => mm.revert();
+  }, [reducedMotion]);
 
   return (
     <section

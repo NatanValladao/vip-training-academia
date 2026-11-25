@@ -1,8 +1,10 @@
-import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 let registered = false;
+
+// Avoid ScrollTrigger `once: true`, which splices `_triggers` mid-refresh when re-enabling motion while scrolled down.
+export const REVEAL_TOGGLE_ACTIONS = "play complete none none";
 
 export function isBrowserVisualRuntime(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -16,7 +18,7 @@ export function ensureGsapRegistered(): boolean {
   if (!isBrowserVisualRuntime()) {
     return false;
   }
-  gsap.registerPlugin(ScrollTrigger, useGSAP);
+  gsap.registerPlugin(ScrollTrigger);
   registered = true;
   return true;
 }
@@ -30,4 +32,4 @@ export function isFinePointer(): boolean {
   return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
-export { gsap, ScrollTrigger, useGSAP };
+export { gsap, ScrollTrigger };

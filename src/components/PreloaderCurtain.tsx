@@ -47,24 +47,24 @@ export function PreloaderCurtain({
 
       tl.fromTo(
         markRef.current,
-        { yPercent: 24, autoAlpha: 0 },
-        { yPercent: 0, autoAlpha: 1, duration: 0.45, ease: "power3.out" },
+        { yPercent: 20, autoAlpha: 0 },
+        { yPercent: 0, autoAlpha: 1, duration: 0.34, ease: "power3.out" },
       )
         .fromTo(
           progressRef.current,
           { scaleX: 0 },
-          { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
-          0.12,
+          { scaleX: 1, duration: 0.38, ease: "power3.inOut" },
+          0.08,
         )
         .to(
           markRef.current,
-          { yPercent: -24, autoAlpha: 0, duration: 0.32, ease: "power3.in" },
-          0.62,
+          { yPercent: -20, autoAlpha: 0, duration: 0.24, ease: "power3.in" },
+          0.44,
         )
         .to(
           curtain,
-          { yPercent: -100, duration: 0.72, ease: "power4.inOut" },
-          0.68,
+          { yPercent: -100, duration: 0.56, ease: "power4.inOut" },
+          0.48,
         );
     }, curtainRef);
 

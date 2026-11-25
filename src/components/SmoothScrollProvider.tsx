@@ -101,15 +101,19 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
     }
 
     const handleRefresh = () => {
-      ScrollTrigger.refresh();
+      if (!disposed) ScrollTrigger.refresh();
     };
 
+    let disposed = false;
+    const rafRefreshId = window.requestAnimationFrame(handleRefresh);
     window.addEventListener("load", handleRefresh);
     if (document.fonts?.ready) {
       void document.fonts.ready.then(handleRefresh);
     }
 
     return () => {
+      disposed = true;
+      window.cancelAnimationFrame(rafRefreshId);
       window.removeEventListener("load", handleRefresh);
       lenisRef.current = null;
       velocityRef.current = 0;

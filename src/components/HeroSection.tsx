@@ -7,7 +7,6 @@ import {
   ensureGsapRegistered,
   gsap,
   isBrowserVisualRuntime,
-  useGSAP,
 } from "../lib/gsapSetup";
 import { KineticButton } from "./KineticButton";
 import { useSmoothScroll } from "./SmoothScrollProvider";
@@ -37,16 +36,18 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   }, [paused, reducedMotion]);
 
   // Choreographed Hero entrance + scroll media depth parallax
-  useGSAP(
-    () => {
-      ensureGsapRegistered();
-      if (!ready || reducedMotion || !isBrowserVisualRuntime()) return;
+  useEffect(() => {
+    ensureGsapRegistered();
+    if (!ready || reducedMotion || !isBrowserVisualRuntime() || !sectionRef.current) {
+      return;
+    }
 
+    const ctx = gsap.context(() => {
       if (mediaParallaxRef.current) {
         gsap.fromTo(
           mediaParallaxRef.current,
           { scale: 1.09 },
-          { scale: 1, duration: 1.25, ease: "power3.out" },
+          { scale: 1, duration: 1.15, ease: "power3.out" },
         );
 
         gsap.to(mediaParallaxRef.current, {
@@ -69,9 +70,9 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
           {
             yPercent: 0,
             opacity: 1,
-            duration: 0.95,
+            duration: 0.9,
             ease: "power4.out",
-            stagger: 0.095,
+            stagger: 0.09,
             clearProps: "transform",
           },
         );
@@ -81,21 +82,22 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       if (supports && supports.length > 0) {
         gsap.fromTo(
           supports,
-          { y: 22, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.8,
             ease: "power3.out",
-            stagger: 0.08,
-            delay: 0.24,
+            stagger: 0.075,
+            delay: 0.2,
             clearProps: "transform",
           },
         );
       }
-    },
-    { scope: sectionRef, dependencies: [ready, reducedMotion], revertOnUpdate: true },
-  );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [ready, reducedMotion]);
 
   // Velocity-reactive GSAP infinite ticker ribbon on Slide 2
   useEffect(() => {
