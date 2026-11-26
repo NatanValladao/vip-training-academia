@@ -54,7 +54,6 @@ export interface SocialBadge {
 
 export interface GymData {
   brandName: string;
-  shortName: string;
   city: string;
   address: string;
   cep: string;
@@ -81,7 +80,6 @@ export interface GymData {
 
 export const DEMO_GYM: GymData = {
   brandName: "VIP Training Academia",
-  shortName: "VIP TRAINING",
   city: "Cordeiro – RJ",
   address: "Rua José Carlos Boareto, 50 – Centro",
   cep: "CEP 28540-000",

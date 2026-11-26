@@ -42,7 +42,6 @@ const TALL_IMAGE: ImageAsset = {
 export const WORST_CASE_GYM: GymData = {
   brandName:
     "VIP Training Academia & Centro de Reabilitação Esportiva de Cordeiro Ltda. – ME",
-  shortName: "VIP TRAINING ACADEMIA CORDEIRO",
   city: "São Sebastião do Alto – Região Serrana, Rio de Janeiro",
   address:
     "Avenida Presidente Getúlio Vargas Sobrinho, 1.482 – Galpão B, Sobreloja 03 – Loteamento Parque das Palmeiras",

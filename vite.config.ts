@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { resolveSiteUrl } from "./src/lib/seo";
 
 export default defineConfig(({ command, isSsrBuild }) => ({
   plugins: [
@@ -11,11 +12,7 @@ export default defineConfig(({ command, isSsrBuild }) => ({
       name: "site-url-dev-html",
       transformIndexHtml(html) {
         if (command !== "serve") return html;
-        const siteUrl = (
-          process.env.VITE_SITE_URL?.trim() ||
-          "https://viptrainingacademia.com.br"
-        ).replace(/\/+$/, "");
-        return html.replaceAll("%SITE_URL%", siteUrl);
+        return html.replaceAll("%SITE_URL%", resolveSiteUrl(process.env.VITE_SITE_URL));
       },
     },
   ],

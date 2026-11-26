@@ -21,9 +21,27 @@ html = html
   .replaceAll("%SITE_URL%", siteUrl)
   .replace(
     "<!--json-ld-->",
-    `<script type="application/ld+json">${jsonLd}</script>`,
+    () => `<script type="application/ld+json">${jsonLd}</script>`,
   )
-  .replace("<!--app-html-->", appHtml);
+  .replace("<!--app-html-->", () => appHtml);
+
+// Self-check built HTML so placeholder drift or `$` escaping bugs fail the build immediately.
+for (const marker of ["%SITE_URL%", "<!--json-ld-->", "<!--app-html-->"]) {
+  if (html.includes(marker)) {
+    throw new Error(`Prerender failed: leftover marker ${marker} in dist/index.html`);
+  }
+}
+const ldMatch = html.match(
+  /<script type="application\/ld\+json">([\s\S]*?)<\/script>/,
+);
+if (!ldMatch) {
+  throw new Error("Prerender failed: missing JSON-LD script in dist/index.html");
+}
+const parsedLd = JSON.parse(ldMatch[1]);
+const gymNode = parsedLd["@graph"]?.find((n) => n["@type"] === "ExerciseGym");
+if (!gymNode || gymNode.priceRange !== "$$") {
+  throw new Error(`Prerender failed: unexpected ExerciseGym JSON-LD (${JSON.stringify(gymNode?.priceRange)})`);
+}
 
 fs.writeFileSync(indexPath, html, "utf8");
 fs.writeFileSync(path.join(distDir, "robots.txt"), mod.buildRobotsTxt(siteUrl), "utf8");

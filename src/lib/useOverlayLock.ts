@@ -10,7 +10,6 @@ export interface OverlayLockOptions {
   containerRef: RefObject<HTMLElement | null>;
   onClose: () => void;
   initialFocusRef?: RefObject<HTMLElement | null>;
-  restoreFocusOnClose?: boolean;
 }
 
 /**
@@ -23,17 +22,14 @@ export function useOverlayLock({
   containerRef,
   onClose,
   initialFocusRef,
-  restoreFocusOnClose = false,
 }: OverlayLockOptions): void {
   const { stopScroll, startScroll } = useSmoothScroll();
-  const openerRef = useRef<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
 
-    openerRef.current = document.activeElement as HTMLElement | null;
     const backgroundRegions = Array.from(
       document.querySelectorAll<HTMLElement>("main, footer"),
     ).filter((el) => !containerRef.current?.contains(el));
@@ -84,18 +80,8 @@ export function useOverlayLock({
         el.inert = previousInert[index];
       });
       startScroll();
-      if (restoreFocusOnClose) {
-        openerRef.current?.focus();
-      }
     };
-  }, [
-    open,
-    containerRef,
-    initialFocusRef,
-    restoreFocusOnClose,
-    stopScroll,
-    startScroll,
-  ]);
+  }, [open, containerRef, initialFocusRef, stopScroll, startScroll]);
 }
 
 export function useDelayedUnmount(open: boolean, exitMs: number): boolean {

@@ -8,6 +8,7 @@ import {
   isBrowserVisualRuntime,
   REVEAL_TOGGLE_ACTIONS,
 } from "../lib/gsapSetup";
+import { BrandMonogram } from "./BrandMark";
 import { KineticButton } from "./KineticButton";
 import { useSmoothScroll } from "./SmoothScrollProvider";
 
@@ -73,9 +74,8 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
     return () => mm.revert();
   }, [reducedMotion]);
 
-  // Apply initial DOM open/closed geometry without animating on first mount
+  // Apply initial DOM open/closed geometry without locking responsive width inline
   useEffect(() => {
-    const openWidth = getOpenQuestionWidth();
     for (const item of GYM.faqs) {
       const isOpen = item.id === openId;
       const qEl = questionRefs.current[item.id];
@@ -84,16 +84,13 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
       const avatarEl = avatarRefs.current[item.id];
 
       if (qEl) {
-        gsap.set(qEl, {
-          width: isOpen ? openWidth : "100%",
-          scaleX: 1,
-          scaleY: 1,
-        });
+        gsap.set(qEl, { clearProps: "width", scaleX: 1, scaleY: 1 });
       }
       if (panelEl) {
         gsap.set(panelEl, {
           height: isOpen ? "auto" : 0,
           opacity: isOpen ? 1 : 0,
+          visibility: isOpen ? "visible" : "hidden",
         });
       }
       if (bubbleEl) {
@@ -118,7 +115,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [firstFaqId, reducedMotion]);
 
-  // Motion-graphics open/close choreography (anticipation + squash & stretch + elastic follow-through)
+  // Motion-graphics open choreography (anticipation + squash & stretch + elastic follow-through)
   useEffect(() => {
     const prevId = prevOpenIdRef.current;
     prevOpenIdRef.current = openId;
@@ -139,10 +136,10 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
 
       gsap.killTweensOf([qEl, panelEl, bubbleEl, avatarEl].filter(Boolean));
       if (qEl) {
-        gsap.set(qEl, { width: "100%", scaleX: 1, scaleY: 1, y: 0, rotation: 0 });
+        gsap.set(qEl, { clearProps: "width", scaleX: 1, scaleY: 1, y: 0, rotation: 0 });
       }
       if (panelEl) {
-        gsap.set(panelEl, { height: 0, opacity: 0 });
+        gsap.set(panelEl, { height: 0, opacity: 0, visibility: "hidden" });
       }
       if (bubbleEl) {
         gsap.set(bubbleEl, { opacity: 0, scaleX: 1, scaleY: 1, y: 0 });
@@ -164,10 +161,12 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
         const tl = gsap.timeline();
 
         if (qEl) {
-          // Anticipation press-coil then snappy width contraction + elastic settle
-          tl.to(
+          // Anticipation press-coil then snappy width contraction + clearProps so resize stays responsive
+          tl.fromTo(
             qEl,
+            { width: "100%" },
             {
+              width: "100%",
               scaleX: 1.012,
               scaleY: 0.955,
               duration: 0.055,
@@ -184,6 +183,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
                 scaleY: 1.028,
                 duration: 0.2,
                 ease: "power4.out",
+                clearProps: "width",
               },
               0.055,
             )
@@ -200,7 +200,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
         }
 
         if (panelEl) {
-          tl.to(
+          tl.set(panelEl, { visibility: "visible" }, 0).to(
             panelEl,
             {
               height: "auto",
@@ -276,10 +276,11 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
           );
         }
       } else {
-        if (qEl) qEl.style.width = openWidth;
+        if (qEl) qEl.style.width = "";
         if (panelEl) {
           panelEl.style.height = "auto";
           panelEl.style.opacity = "1";
+          panelEl.style.visibility = "visible";
         }
         if (bubbleEl) bubbleEl.style.opacity = "1";
         if (avatarEl) avatarEl.style.opacity = "1";
@@ -335,9 +336,6 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => handleToggle(item.id)}
-                      style={{
-                        width: isOpen ? undefined : "100%",
-                      }}
                       className={`faq-question-btn pressable block max-w-full cursor-pointer rounded-t-[1.35rem] rounded-br-[1.35rem] rounded-bl-[2px] border px-5 py-4 text-left text-sm font-semibold leading-snug transition-[background-color,border-color,color] duration-200 ease-[var(--ease-out)] [overflow-wrap:anywhere] sm:px-7 sm:py-5 sm:text-base ${
                         isOpen
                           ? "w-[88%] border-[var(--accent-crimson)] bg-[var(--surface-obsidian)] text-[var(--ink-primary)] sm:w-[78%]"
@@ -360,6 +358,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
                     style={{
                       height: isOpen ? "auto" : 0,
                       opacity: isOpen ? 1 : 0,
+                      visibility: isOpen ? "visible" : "hidden",
                     }}
                     className="overflow-hidden"
                   >
@@ -382,21 +381,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
                         aria-hidden="true"
                         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--surface-crimson)] text-[var(--ink-primary)] shadow-[0_6px_18px_rgba(212,10,24,0.35)] sm:h-12 sm:w-12"
                       >
-                        <svg
-                          viewBox="0 0 48 48"
-                          className="h-6 w-6 sm:h-7 sm:w-7"
-                          fill="none"
-                        >
-                          <path
-                            d="M9 13H17.5L23.5 31L29.5 13H38L26.8 38H20.2L9 13Z"
-                            fill="currentColor"
-                          />
-                          <path
-                            d="M16 10H32V14H26.4V24H21.6V14H16V10Z"
-                            fill="currentColor"
-                            fillOpacity="0.88"
-                          />
-                        </svg>
+                        <BrandMonogram className="h-6 w-6 sm:h-7 sm:w-7" />
                       </span>
                     </div>
                   </div>
