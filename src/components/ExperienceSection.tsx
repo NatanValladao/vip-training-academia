@@ -214,45 +214,65 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
         </div>
 
         {/* Sparse 10-column photo cadence behind sticky lockup on desktop, 2-col mosaic on mobile */}
-        <div className="mt-12 grid grid-cols-2 gap-4 lg:-mt-72 lg:grid-cols-10 lg:gap-5">
-          {GYM.images.experience.map((photo, index) => (
-            <figure
-              key={photo.src}
-              className={`exp-photo-frame group overflow-hidden bg-[var(--surface-elevated)] ${
-                DESKTOP_GRID_PLACEMENTS[index] ?? "aspect-[4/5]"
-              } ${index % 2 === 1 ? "mt-6 lg:mt-0" : ""}`}
-            >
-              <picture>
-                <source srcSet={photo.webp} type="image/webp" />
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  width={photo.width}
-                  height={photo.height}
-                  loading="lazy"
-                  className="hover-zoom-img h-full w-full object-cover opacity-85 brightness-90"
-                />
-              </picture>
-            </figure>
-          ))}
-        </div>
+        {GYM.images.experience.length > 0 && (
+          <div
+            className={`mt-12 grid grid-cols-2 gap-4 lg:grid-cols-10 lg:gap-5 ${
+              GYM.images.experience.length >= 2 ? "lg:-mt-72" : ""
+            }`}
+          >
+            {GYM.images.experience.map((photo, index) => (
+              <figure
+                key={photo.src}
+                className={`exp-photo-frame group overflow-hidden bg-[var(--surface-elevated)] ${
+                  DESKTOP_GRID_PLACEMENTS[index] ?? "aspect-[4/5]"
+                } ${index % 2 === 1 ? "mt-6 lg:mt-0" : ""}`}
+              >
+                <picture key={photo.src}>
+                  <source srcSet={photo.webp} type="image/webp" />
+                  <img
+                    src={photo.src}
+                    alt={photo.alt}
+                    width={photo.width}
+                    height={photo.height}
+                    loading="lazy"
+                    onLoad={(e) => {
+                      e.currentTarget.style.display = "";
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
+                    className="hover-zoom-img h-full w-full object-cover opacity-85 brightness-90"
+                  />
+                </picture>
+              </figure>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Hairline-divided 4-pillar architectural strip */}
-      <div className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-8">
-        <ul className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-          {GYM.pillars.map((pillar) => (
-            <li
-              key={pillar}
-              className="exp-pillar-item flex items-center justify-center px-5 py-6 text-center sm:border-b sm:border-[var(--border-hairline)] lg:border-b-0"
-            >
-              <span className="font-display text-2xl font-extrabold leading-none tracking-[0.01em] text-[var(--ink-primary)]">
-                {pillar}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {/* Hairline-divided architectural pillars strip */}
+      {GYM.pillars.length > 0 && (
+        <div className="mx-auto mt-20 max-w-6xl px-5 sm:mt-28 sm:px-8">
+          <ul
+            className={`grid grid-cols-1 divide-y divide-[var(--border-hairline)] border-y border-[var(--border-hairline)] ${
+              GYM.pillars.length === 1
+                ? ""
+                : "sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x"
+            }`}
+          >
+            {GYM.pillars.map((pillar) => (
+              <li
+                key={pillar}
+                className="exp-pillar-item flex min-w-0 items-center justify-center px-5 py-6 text-center sm:border-b sm:border-[var(--border-hairline)] lg:border-b-0"
+              >
+                <span className="font-display max-w-full text-2xl font-extrabold leading-none tracking-[0.01em] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
+                  {pillar}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

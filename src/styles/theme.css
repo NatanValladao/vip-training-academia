@@ -182,6 +182,8 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
+  padding-block: 0.16em;
+  margin-block: -0.16em;
 }
 
 /* Native top-layer <dialog> scroll containment + entry/exit transitions */

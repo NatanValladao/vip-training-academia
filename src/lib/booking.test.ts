@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   buildDirectWhatsAppUrl,
   buildWhatsAppBookingUrl,
+  MAX_BOOKING_NAME_LENGTH,
   validateBookingInput,
 } from "./booking";
 
@@ -65,5 +66,26 @@ describe("booking logic", () => {
     expect(url.startsWith("https://wa.me/5522981321069?text=")).toBe(true);
     const decoded = decodeURIComponent(url.split("?text=")[1]);
     expect(decoded).toContain("VIP Training");
+  });
+
+  test("collapses repeated whitespace and rejects names over MAX_BOOKING_NAME_LENGTH", () => {
+    expect(
+      validateBookingInput({
+        name: "  Sam   Lee \t Jr. ",
+        modalidadeId: "personalizado",
+        shiftId: "manha",
+      }),
+    ).toEqual({ ok: true, trimmedName: "Sam Lee Jr." });
+
+    expect(
+      validateBookingInput({
+        name: "A".repeat(MAX_BOOKING_NAME_LENGTH + 1),
+        modalidadeId: "personalizado",
+        shiftId: "manha",
+      }),
+    ).toEqual({
+      ok: false,
+      error: `Use no máximo ${MAX_BOOKING_NAME_LENGTH} caracteres no nome.`,
+    });
   });
 });

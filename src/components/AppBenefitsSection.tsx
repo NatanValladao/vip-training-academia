@@ -148,25 +148,29 @@ export function AppBenefitsSection({
           </p>
 
           {/* Corporate wellness benefits */}
-          <div className="app-copy-reveal mt-8 border-y border-[var(--border-hairline)] py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-              Benefícios corporativos aceitos
-            </p>
-            <div className="mt-3 flex flex-wrap gap-3">
-              {GYM.benefits.map((benefit) => (
-                <span
-                  key={benefit}
-                  className="inline-flex items-center gap-2 border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-primary)]"
-                >
-                  <CheckCircle2
-                    className="h-3.5 w-3.5 text-[var(--accent-crimson)]"
-                    aria-hidden="true"
-                  />
-                  {benefit}
-                </span>
-              ))}
+          {GYM.benefits.length > 0 && (
+            <div className="app-copy-reveal mt-8 border-y border-[var(--border-hairline)] py-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+                Benefícios corporativos aceitos
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {GYM.benefits.map((benefit) => (
+                  <span
+                    key={benefit}
+                    className="inline-flex max-w-full items-start gap-2 border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] text-[var(--ink-primary)]"
+                  >
+                    <CheckCircle2
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-crimson)]"
+                      aria-hidden="true"
+                    />
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      {benefit}
+                    </span>
+                  </span>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="app-copy-reveal mt-9 flex flex-wrap items-center gap-5">
             <KineticButton
@@ -180,10 +184,10 @@ export function AppBenefitsSection({
               href={GYM.tecnofitUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+              className="inline-flex max-w-full items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
             >
-              <span>Agendar direto no Tecnofit</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="min-w-0">Agendar direto no Tecnofit</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -191,7 +195,7 @@ export function AppBenefitsSection({
         {/* Right sculptural dark backdrop + Tecnofit smartphone UI plinth */}
         <div className="relative lg:col-span-7">
           <div className="app-plinth relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 lg:p-12">
-            <picture>
+            <picture key={GYM.images.appBackdrop.src}>
               <source srcSet={GYM.images.appBackdrop.webp} type="image/webp" />
               <img
                 src={GYM.images.appBackdrop.src}
@@ -199,6 +203,12 @@ export function AppBenefitsSection({
                 width={GYM.images.appBackdrop.width}
                 height={GYM.images.appBackdrop.height}
                 loading="lazy"
+                onLoad={(e) => {
+                  e.currentTarget.style.display = "";
+                }}
+                onError={(e) => {
+                  e.currentTarget.style.display = "none";
+                }}
                 className="app-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
               />
             </picture>
@@ -235,25 +245,25 @@ export function AppBenefitsSection({
               />
             </svg>
 
-            {/* Realistic dark-mode smartphone showcase */}
-            <div className="app-phone-card relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)]">
-              <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
+            {/* Realistic dark-mode smartphone showcase (rem max-width scales cleanly at 200% zoom) */}
+            <div className="app-phone-card relative z-10 mx-auto w-full max-w-[21rem] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3.5">
                 <BrandMark variant="brand" />
-                <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
                   Tecnofit
                 </span>
               </div>
 
-              <div className="mt-4 flex items-end justify-between">
-                <div>
+              <div className="mt-4 flex items-start justify-between gap-3">
+                <div className="min-w-0">
                   <p className="font-display text-3xl font-black leading-none text-[var(--ink-primary)]">
                     TREINO A · FORÇA
                   </p>
-                  <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-                    Personalizado · {GYM.city}
+                  <p className="mt-1 text-xs text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
+                    {GYM.city ? `Personalizado · ${GYM.city}` : "Personalizado"}
                   </p>
                 </div>
-                <span className="rounded-full bg-[var(--surface-crimson)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--ink-primary)]">
+                <span className="shrink-0 rounded-full bg-[var(--surface-crimson)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--ink-primary)]">
                   Ativo
                 </span>
               </div>
@@ -262,9 +272,9 @@ export function AppBenefitsSection({
                 {SAMPLE_WORKOUT.map((row) => (
                   <li
                     key={row.exercise}
-                    className="flex items-center justify-between gap-3 py-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3 text-xs"
                   >
-                    <span className="font-medium text-[var(--ink-primary)]">
+                    <span className="min-w-0 font-medium text-[var(--ink-primary)] [overflow-wrap:anywhere]">
                       {row.exercise}
                     </span>
                     <span className="tabular-nums shrink-0 font-semibold text-[var(--ink-secondary)]">
@@ -274,9 +284,9 @@ export function AppBenefitsSection({
                 ))}
               </ul>
 
-              <div className="mt-4 flex items-center justify-between text-[11px] text-[var(--ink-secondary)]">
-                <span>Próxima aula experimental</span>
-                <span className="tabular-nums font-bold text-[var(--ink-primary)]">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-[var(--ink-secondary)]">
+                <span className="min-w-0">Próxima aula experimental</span>
+                <span className="tabular-nums min-w-0 text-right font-bold text-[var(--ink-primary)]">
                   Seg–Qui 06h–21h · Sáb 08h–12h
                 </span>
               </div>

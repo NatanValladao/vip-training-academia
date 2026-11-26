@@ -209,13 +209,13 @@ export function FloatingDock({
             className="dock-monolith relative z-10 max-h-[calc(100svh-88px)] w-full max-w-[340px] overflow-x-hidden overflow-y-auto overscroll-contain border border-b-0 border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] shadow-[0_-24px_64px_rgba(0,0,0,0.75)] pointer-events-auto"
           >
             {/* Row 0: Slim top city strip (mirrors Phive's slim top header bar) */}
-            <div className="relative flex items-center justify-center gap-3 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
+            <div className="relative flex items-center justify-center gap-3 px-4 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">
               <span className="overflow-hidden">
                 <span
                   style={rowDelayStyle(0, shouldReduceMotion)}
                   className="dock-row-text inline-block"
                 >
-                  {GYM.city} · SEG A SÁB
+                  {GYM.city ? `${GYM.city} · SEG A SÁB` : "SEG A SÁB"}
                 </span>
               </span>
               <span
@@ -255,7 +255,10 @@ export function FloatingDock({
                 <ul className={submenuVisited ? "dock-slide-in-left" : ""}>
                   {NAV_LINKS.map((item, idx) => {
                     const rowIndex = idx + 2;
-                    const hasSubmenu = "hasSubmenu" in item && item.hasSubmenu;
+                    const hasSubmenu =
+                      "hasSubmenu" in item &&
+                      item.hasSubmenu &&
+                      GYM.modalidades.length > 0;
 
                     return (
                       <li key={item.href} className="relative">
@@ -335,21 +338,21 @@ export function FloatingDock({
                         <button
                           type="button"
                           onClick={() => handlePickModalidadeFromSubmenu(mod.id)}
-                          className="pressable flex w-full cursor-pointer items-center justify-between px-5 py-3.5 text-left transition-[color,background-color] duration-150 hover:bg-white/[0.04] hover:text-[var(--accent-crimson)]"
+                          className="pressable flex w-full cursor-pointer items-start justify-between gap-3 px-5 py-3.5 text-left transition-[color,background-color] duration-150 hover:bg-white/[0.04] hover:text-[var(--accent-crimson)]"
                         >
-                          <span className="overflow-hidden">
+                          <span className="min-w-0 flex-1 overflow-hidden">
                             <span
                               style={{
                                 ["--row-delay" as string]: shouldReduceMotion
                                   ? "0ms"
                                   : `${idx * 18}ms`,
                               }}
-                              className="dock-row-text inline-block font-display text-[1.45rem] font-extrabold uppercase leading-none tracking-[0.01em]"
+                              className="dock-row-text inline-block max-w-full font-display text-[1.45rem] font-extrabold uppercase leading-none tracking-[0.01em] [overflow-wrap:anywhere]"
                             >
                               {mod.name}
                             </span>
                           </span>
-                          <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
+                          <span className="max-w-[42%] shrink-0 pt-0.5 text-right text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
                             {mod.tag}
                           </span>
                         </button>
@@ -380,23 +383,25 @@ export function FloatingDock({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-3 px-4 py-2.5 text-[11px] text-[var(--ink-secondary)]">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5 text-[11px] text-[var(--ink-secondary)]">
                 <a
                   href={buildDirectWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="tabular-nums font-medium text-[var(--ink-primary)] hover:underline"
+                  className="tabular-nums min-w-0 font-medium text-[var(--ink-primary)] [overflow-wrap:anywhere] hover:underline"
                 >
                   WhatsApp {GYM.whatsappDisplay}
                 </a>
-                <a
-                  href={GYM.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--ink-primary)] hover:underline"
-                >
-                  {GYM.instagramHandle}
-                </a>
+                {GYM.instagramHandle && (
+                  <a
+                    href={GYM.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 [overflow-wrap:anywhere] hover:text-[var(--ink-primary)] hover:underline"
+                  >
+                    {GYM.instagramHandle}
+                  </a>
+                )}
               </div>
             </div>
           </nav>

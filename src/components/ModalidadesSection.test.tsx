@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
+import { DEMO_GYM, GYM } from "../data/gym";
 import { BoldTakeoverSection } from "./BoldTakeoverSection";
 import { ModalidadesSection } from "./ModalidadesSection";
 
@@ -53,5 +54,29 @@ describe("BoldTakeoverSection and ModalidadesSection", () => {
     }
 
     expect(onSelectModalidade).toHaveBeenCalledTimes(4);
+
+    // 404 image fallback hides broken img cleanly without crashing the card
+    const firstImg = container.querySelector("article img") as HTMLImageElement;
+    fireEvent.error(firstImg);
+    expect(firstImg.style.display).toBe("none");
+  });
+
+  test("renders empty-state message and updates count copy when modalidades is empty or single", () => {
+    try {
+      GYM.modalidades = [];
+      const { rerender } = render(
+        <ModalidadesSection onSelectModalidade={vi.fn()} />,
+      );
+      expect(
+        screen.getByText(/nenhuma modalidade disponível/i),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/modalidades em atualização/i)).toBeInTheDocument();
+
+      GYM.modalidades = [DEMO_GYM.modalidades[0]];
+      rerender(<ModalidadesSection onSelectModalidade={vi.fn()} />);
+      expect(screen.getByText(/1 formato de treino/i)).toBeInTheDocument();
+    } finally {
+      Object.assign(GYM, DEMO_GYM);
+    }
   });
 });

@@ -209,74 +209,103 @@ export function ModalidadesSection({
           </div>
 
           <p className="mx-auto mt-5 max-w-md text-sm font-medium uppercase tracking-[0.06em] text-[var(--ink-secondary)] sm:text-base">
-            Quatro formatos de treino montados para a sua rotina em Cordeiro.
+            {GYM.modalidades.length === 0
+              ? "Nenhuma modalidade disponível no momento."
+              : GYM.modalidades.length === 1
+                ? `1 formato de treino montado para a sua rotina${GYM.city ? ` em ${GYM.city}` : ""}.`
+                : `${GYM.modalidades.length === 4 ? "Quatro" : GYM.modalidades.length} formatos de treino montados para a sua rotina${GYM.city ? ` em ${GYM.city}` : ""}.`}
           </p>
         </div>
 
         {/* Staggered asymmetric 2:3 semantic article portrait cards with dual-speed parallax */}
-        <div className="relative z-20 mt-14 grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-x-10 md:gap-y-12 lg:mt-20">
-          {GYM.modalidades.map((item, index) => (
-            <article
-              key={item.id}
-              className={`mod-card group pressable hover-lift relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-left has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--ink-primary)] ${
-                index % 2 === 1 ? "md:mt-24" : ""
-              }`}
-            >
-              <picture>
-                <source srcSet={item.webp} type="image/webp" />
-                <img
-                  src={item.image}
-                  alt={item.alt}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                  className="mod-card-media hover-zoom-img absolute inset-0 h-full w-full object-cover object-center"
-                />
-              </picture>
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(9,9,11,0.08) 18%, rgba(9,9,11,0.74) 64%, rgba(9,9,11,0.97) 100%)",
-                }}
-              />
-
-              <div className="forced-colors-plate relative z-10 flex flex-col gap-3 p-6 sm:p-8">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-[var(--surface-obsidian)]/75">
-                    <ModalidadeIcon icon={item.icon} />
-                  </span>
-                  <span className="rounded-full border border-white/30 bg-[var(--surface-obsidian)]/75 px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)]">
-                    {item.tag}
-                  </span>
+        {GYM.modalidades.length === 0 ? (
+          <div className="mx-auto mt-14 max-w-xl border border-[var(--border-hairline)] bg-[var(--surface-elevated)] px-6 py-12 text-center text-sm text-[var(--ink-secondary)]">
+            Modalidades em atualização. Fale conosco pelo WhatsApp para conferir
+            a grade de treinos.
+          </div>
+        ) : (
+          <div
+            className={`relative z-20 mt-14 grid grid-cols-1 gap-6 lg:mt-20 ${
+              GYM.modalidades.length === 1
+                ? "mx-auto max-w-xl"
+                : "md:grid-cols-2 md:gap-x-10 md:gap-y-12"
+            }`}
+          >
+            {GYM.modalidades.map((item, index) => (
+              <article
+                key={item.id}
+                className={`mod-card group pressable hover-lift relative flex min-h-[420px] w-full flex-col justify-end overflow-x-clip border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-left has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--ink-primary)] sm:min-h-[540px] md:aspect-[2/3] ${
+                  GYM.modalidades.length > 1 && index % 2 === 1
+                    ? "md:mt-24"
+                    : ""
+                }`}
+              >
+                <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                  <picture key={item.image}>
+                    <source srcSet={item.webp} type="image/webp" />
+                    <img
+                      src={item.image}
+                      alt={item.alt}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      onLoad={(e) => {
+                        e.currentTarget.style.display = "";
+                      }}
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="mod-card-media hover-zoom-img absolute inset-0 h-full w-full object-cover object-center"
+                    />
+                  </picture>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(9,9,11,0.08) 18%, rgba(9,9,11,0.74) 64%, rgba(9,9,11,0.97) 100%)",
+                    }}
+                  />
                 </div>
 
-                <h3 className="font-display text-4xl font-black leading-[0.9] text-[var(--ink-primary)] sm:text-5xl">
-                  <button
-                    type="button"
-                    onClick={() => onSelectModalidade(item.id)}
-                    className="cursor-pointer text-left after:absolute after:inset-0 focus-visible:outline-none"
+                <div className="forced-colors-plate relative z-10 flex min-w-0 flex-col gap-3 p-6 sm:p-8">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-white/25 bg-[var(--surface-obsidian)]/75">
+                      <ModalidadeIcon icon={item.icon} />
+                    </span>
+                    <span className="min-w-0 max-w-full rounded-full border border-white/30 bg-[var(--surface-obsidian)]/75 px-3.5 py-1 text-right text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-primary)] [overflow-wrap:anywhere]">
+                      {item.tag}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display min-w-0 text-4xl font-black leading-[0.9] text-[var(--ink-primary)] [overflow-wrap:anywhere] sm:text-5xl">
+                    <button
+                      type="button"
+                      onClick={() => onSelectModalidade(item.id)}
+                      className="max-w-full cursor-pointer text-left [overflow-wrap:anywhere] after:absolute after:inset-0 focus-visible:outline-none"
+                    >
+                      {item.name}
+                    </button>
+                  </h3>
+
+                  {item.summary.trim() && (
+                    <p className="line-clamp-3 max-w-[44ch] min-w-0 text-sm leading-relaxed text-[#e2e2e8] [overflow-wrap:anywhere]">
+                      {item.summary}
+                    </p>
+                  )}
+
+                  <span
+                    aria-hidden="true"
+                    className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors duration-150 group-hover:text-[var(--accent-crimson)]"
                   >
-                    {item.name}
-                  </button>
-                </h3>
-
-                <p className="max-w-[44ch] text-sm leading-relaxed text-[#e2e2e8]">
-                  {item.summary}
-                </p>
-
-                <span
-                  aria-hidden="true"
-                  className="mt-1 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] transition-colors duration-150 group-hover:text-[var(--accent-crimson)]"
-                >
-                  <span>Agendar aula grátis</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--accent-crimson)]" />
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
+                    <span>Agendar aula grátis</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent-crimson)]" />
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

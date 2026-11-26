@@ -194,14 +194,14 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
           setHoverPaused(false);
         }
       }}
-      className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[var(--surface-obsidian)] pb-28 pt-16"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[var(--surface-obsidian)] pb-24 pt-16 sm:pt-20"
     >
       {/* Full-bleed dark editorial photography background with subtle opacity + scale crossfade */}
       <div
         ref={mediaParallaxRef}
         className="pointer-events-none absolute inset-0"
       >
-        <picture>
+        <picture key={slide1.src}>
           <source srcSet={slide1.webp} type="image/webp" />
           <img
             src={slide1.src}
@@ -209,6 +209,12 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
             width={slide1.width}
             height={slide1.height}
             fetchPriority="high"
+            onLoad={(e) => {
+              e.currentTarget.style.display = "";
+            }}
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
             className={`absolute inset-0 h-full w-full object-cover object-center ${photoTransitionClass} ${
               activeSlide === 0
                 ? "scale-100 opacity-100"
@@ -219,7 +225,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
           />
         </picture>
         {(activeSlide === 1 || slide2Loaded) && (
-          <picture>
+          <picture key={slide2.src}>
             <source srcSet={slide2.webp} type="image/webp" />
             <img
               src={slide2.src}
@@ -228,6 +234,12 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
               height={slide2.height}
               fetchPriority="low"
               loading="lazy"
+              onLoad={(e) => {
+                e.currentTarget.style.display = "";
+              }}
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
               className={`hero-fade-in absolute inset-0 h-full w-full object-cover object-center ${photoTransitionClass} ${
                 activeSlide === 1
                   ? "scale-100 opacity-100"
@@ -250,124 +262,126 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
         />
       </div>
 
-      {/* Foreground slide content with subtle entrance transition between slides */}
-      {activeSlide === 0 ? (
-        <div
-          key="hero-slide-0"
-          className={`${slide2Loaded ? "hero-slide-enter " : ""}forced-colors-plate relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8`}
-        >
-          <h1
-            aria-label="SUA MELHOR VERSÃO COMEÇA AQUI"
-            className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(4rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]"
+      {/* Foreground slide content in flex-1 flow so 320px and 200% zoom never collide with controls */}
+      <div className="relative z-10 flex w-full flex-1 flex-col justify-center">
+        {activeSlide === 0 ? (
+          <div
+            key="hero-slide-0"
+            className={`${slide2Loaded ? "hero-slide-enter " : ""}forced-colors-plate mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8`}
           >
-            {HERO_LINES.map((line) => (
-              <span key={line} className="motion-mask block">
-                <span className="hero-line-inner block">{line}</span>
-              </span>
-            ))}
-          </h1>
-
-          <p className="hero-support mt-6 max-w-xl text-sm font-medium tracking-[0.03em] text-[var(--ink-primary)]/90 sm:text-base">
-            Treinamento personalizado, musculação e funcional em {GYM.city} · Seg
-            a Sáb
-          </p>
-
-          <div className="hero-support mt-10 flex flex-col items-center gap-4">
-            <KineticButton
-              onClick={onOpenBooking}
-              magneticStrength={0.12}
-              icon={
-                <ArrowUpRight
-                  className="h-4 w-4 text-[var(--accent-crimson)]"
-                  aria-hidden="true"
-                />
-              }
-              className="cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+            <h1
+              aria-label="SUA MELHOR VERSÃO COMEÇA AQUI"
+              className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(3.6rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]"
             >
-              Agendar aula grátis
-            </KineticButton>
+              {HERO_LINES.map((line) => (
+                <span key={line} className="motion-mask block">
+                  <span className="hero-line-inner block">{line}</span>
+                </span>
+              ))}
+            </h1>
 
-            <a
-              href={buildDirectWhatsAppUrl()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)] hover:underline"
-            >
-              <span className="tabular-nums">
-                WhatsApp {GYM.whatsappDisplay}
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div
-          key="hero-slide-1"
-          className="hero-slide-enter relative z-10 flex w-full flex-col justify-center"
-        >
-          <h1 className="sr-only">
-            VIP Training Academia — Treine todo dia em Cordeiro, RJ
-          </h1>
+            <p className="hero-support mt-6 max-w-xl text-sm font-medium tracking-[0.03em] text-[var(--ink-primary)]/90 sm:text-base">
+              Treinamento personalizado, musculação e funcional
+              {GYM.city ? ` em ${GYM.city}` : ""} · Seg a Sáb
+            </p>
 
-          {/* Signature crimson velocity-reactive kinetic ticker ribbon */}
-          <div className="w-full overflow-hidden border-y border-black/25 bg-[var(--surface-crimson)] py-3.5 text-[var(--ink-obsidian)] sm:py-5">
-            <div ref={ribbonTrackRef} className="flex w-max">
-              <div className="flex shrink-0 items-center">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <span
-                    key={`a-${index}`}
-                    className="font-display whitespace-nowrap px-3 text-[clamp(3.2rem,8.5vw,7rem)] font-black leading-[0.88] text-[var(--ink-obsidian)]"
-                  >
-                    {RIBBON_TEXT}
-                  </span>
-                ))}
-              </div>
-              <div className="flex shrink-0 items-center" aria-hidden="true">
-                {Array.from({ length: 4 }).map((_, index) => (
-                  <span
-                    key={`b-${index}`}
-                    className="font-display whitespace-nowrap px-3 text-[clamp(3.2rem,8.5vw,7rem)] font-black leading-[0.88] text-[var(--ink-obsidian)]"
-                  >
-                    {RIBBON_TEXT}
-                  </span>
-                ))}
-              </div>
+            <div className="hero-support mt-8 flex flex-col items-center gap-4 sm:mt-10">
+              <KineticButton
+                onClick={onOpenBooking}
+                magneticStrength={0.12}
+                icon={
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-[var(--accent-crimson)]"
+                    aria-hidden="true"
+                  />
+                }
+                className="cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                Agendar aula grátis
+              </KineticButton>
+
+              <a
+                href={buildDirectWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex max-w-full items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--ink-secondary)] transition-colors duration-150 hover:text-[var(--ink-primary)] hover:underline"
+              >
+                <span className="tabular-nums min-w-0 [overflow-wrap:anywhere]">
+                  WhatsApp {GYM.whatsappDisplay}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
             </div>
           </div>
+        ) : (
+          <div
+            key="hero-slide-1"
+            className="hero-slide-enter flex w-full flex-col justify-center"
+          >
+            <h1 className="sr-only">
+              VIP Training Academia — Treine todo dia em Cordeiro, RJ
+            </h1>
 
-          <div className="forced-colors-plate mx-auto mt-10 flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-8">
-            <div className="max-w-md">
-              <p className="font-display text-3xl font-extrabold leading-[0.95] text-[var(--ink-primary)] sm:text-5xl">
-                RUA JOSÉ CARLOS BOARETO, 50 · SEG A SÁB
-              </p>
-              <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-                Loteamento Cesinha, {GYM.city}. Musculação, funcional e
-                acompanhamento individual.
-              </p>
+            {/* Signature crimson velocity-reactive kinetic ticker ribbon */}
+            <div className="w-full overflow-hidden border-y border-black/25 bg-[var(--surface-crimson)] py-3.5 text-[var(--ink-obsidian)] sm:py-5">
+              <div ref={ribbonTrackRef} className="flex w-max">
+                <div className="flex shrink-0 items-center">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <span
+                      key={`a-${index}`}
+                      className="font-display whitespace-nowrap px-3 text-[clamp(3.2rem,8.5vw,7rem)] font-black leading-[0.88] text-[var(--ink-obsidian)]"
+                    >
+                      {RIBBON_TEXT}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex shrink-0 items-center" aria-hidden="true">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <span
+                      key={`b-${index}`}
+                      className="font-display whitespace-nowrap px-3 text-[clamp(3.2rem,8.5vw,7rem)] font-black leading-[0.88] text-[var(--ink-obsidian)]"
+                    >
+                      {RIBBON_TEXT}
+                    </span>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <KineticButton
-              onClick={onOpenBooking}
-              magneticStrength={0.12}
-              icon={
-                <ArrowUpRight
-                  className="h-4 w-4 text-[var(--accent-crimson)]"
-                  aria-hidden="true"
-                />
-              }
-              className="shrink-0 cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
-            >
-              Agendar aula grátis
-            </KineticButton>
-          </div>
-        </div>
-      )}
+            <div className="forced-colors-plate mx-auto mt-10 flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-8">
+              <div className="min-w-0 max-w-md">
+                <p className="font-display text-3xl font-extrabold leading-[0.95] text-[var(--ink-primary)] [overflow-wrap:anywhere] sm:text-5xl">
+                  {GYM.address || GYM.brandName}
+                </p>
+                <p className="mt-2 text-sm text-[var(--ink-secondary)]">
+                  {GYM.city ? `${GYM.city} · Seg a Sáb. ` : ""}Musculação,
+                  funcional e acompanhamento individual.
+                </p>
+              </div>
 
-      {/* 2-bar slide switcher + visible WCAG 2.2.2 Pause/Play control cleared above the dock */}
+              <KineticButton
+                onClick={onOpenBooking}
+                magneticStrength={0.12}
+                icon={
+                  <ArrowUpRight
+                    className="h-4 w-4 shrink-0 text-[var(--accent-crimson)]"
+                    aria-hidden="true"
+                  />
+                }
+                className="shrink-0 cursor-pointer border-b border-[var(--ink-primary)]/45 bg-transparent px-1 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[var(--ink-primary)] hover:border-[var(--accent-crimson)] hover:text-[var(--accent-crimson)]"
+              >
+                Agendar aula grátis
+              </KineticButton>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 2-bar slide switcher + visible WCAG 2.2.2 Pause/Play control in normal flow above dock */}
       <div
         role="group"
         aria-label="Alternar destaque da capa"
-        className="absolute inset-x-0 bottom-24 z-20 flex items-center justify-center gap-3 px-5"
+        className="relative z-20 mt-8 flex items-center justify-center gap-3 px-5"
       >
         {([0, 1] as const).map((slideIndex) => {
           const isActive = activeSlide === slideIndex;

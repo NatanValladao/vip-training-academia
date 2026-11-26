@@ -161,58 +161,70 @@ export function ContactFooterSection({
         className="border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] py-16 sm:py-20"
       >
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-5 sm:px-8 md:grid-cols-3 md:gap-8">
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
-              <MapPin className="h-4 w-4" aria-hidden="true" />
+              <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Onde estamos</span>
             </div>
-            <p className="mt-3 text-base font-semibold leading-snug text-[var(--ink-primary)]">
-              {GYM.address}
-            </p>
-            <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              {GYM.city} · {GYM.cep}
-            </p>
+            {GYM.address && (
+              <p className="mt-3 text-base font-semibold leading-snug text-[var(--ink-primary)] [overflow-wrap:anywhere]">
+                {GYM.address}
+              </p>
+            )}
+            {(GYM.city || GYM.cep) && (
+              <p className="mt-1 text-sm text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
+                {[GYM.city, GYM.cep].filter(Boolean).join(" · ")}
+              </p>
+            )}
             <a
               href={GYM.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+              className="mt-4 inline-flex max-w-full items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
             >
-              <span>Abrir no Google Maps</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="min-w-0">Abrir no Google Maps</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             </a>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
-              <Clock className="h-4 w-4" aria-hidden="true" />
+              <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Horários</span>
             </div>
-            <dl className="mt-3 space-y-2 text-sm">
-              {GYM.hours.map((row) => (
-                <div
-                  key={row.days}
-                  className="flex items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-1.5"
-                >
-                  <dt className="text-[var(--ink-secondary)]">{row.days}</dt>
-                  <dd className="tabular-nums font-semibold text-[var(--ink-primary)]">
-                    {row.hours}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {GYM.hours.length > 0 ? (
+              <dl className="mt-3 space-y-2 text-sm">
+                {GYM.hours.map((row) => (
+                  <div
+                    key={row.days}
+                    className="flex items-baseline justify-between gap-4 border-b border-[var(--border-hairline)] pb-1.5"
+                  >
+                    <dt className="min-w-0 text-[var(--ink-secondary)] [overflow-wrap:anywhere]">
+                      {row.days}
+                    </dt>
+                    <dd className="tabular-nums max-w-[55%] shrink-0 text-right font-semibold text-[var(--ink-primary)]">
+                      {row.hours}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="mt-3 text-sm text-[var(--ink-secondary)]">
+                Horários sob consulta pelo WhatsApp.
+              </p>
+            )}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent-crimson)]">
-              <Phone className="h-4 w-4" aria-hidden="true" />
+              <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Atendimento</span>
             </div>
             <a
               href={buildDirectWhatsAppUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="tabular-nums mt-3 block font-display text-4xl font-black leading-none text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]"
+              className="tabular-nums mt-3 block font-display text-4xl font-black leading-none text-[var(--ink-primary)] [overflow-wrap:anywhere] hover:text-[var(--accent-crimson)]"
             >
               {GYM.whatsappDisplay}
             </a>
@@ -220,15 +232,19 @@ export function ContactFooterSection({
               Dúvidas sobre horários, planos presenciais e aula experimental
               direto pelo WhatsApp.
             </p>
-            <a
-              href={GYM.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
-            >
-              <span>{GYM.instagramHandle}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            {GYM.instagramHandle && (
+              <a
+                href={GYM.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex max-w-full items-center gap-1 text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-primary)] hover:text-[var(--accent-crimson)] hover:underline"
+              >
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {GYM.instagramHandle}
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
       </div>
@@ -271,7 +287,7 @@ export function ContactFooterSection({
                   index % 2 === 1 ? "sm:mt-10" : ""
                 }`}
               >
-                <picture>
+                <picture key={badge.image.src}>
                   <source srcSet={badge.image.webp} type="image/webp" />
                   <img
                     src={badge.image.src}
@@ -279,6 +295,12 @@ export function ContactFooterSection({
                     width={badge.image.width}
                     height={badge.image.height}
                     loading="lazy"
+                    onLoad={(e) => {
+                      e.currentTarget.style.display = "";
+                    }}
+                    onError={(e) => {
+                      e.currentTarget.style.display = "none";
+                    }}
                     className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-200 group-hover:opacity-90"
                   />
                 </picture>
@@ -299,8 +321,8 @@ export function ContactFooterSection({
 
           {/* Bottom hairline legal/channel bar with AA-compliant #F4F4F6 text on #D40A18 */}
           <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-[var(--border-crimson-ink)] pt-6 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--ink-primary)] sm:flex-row">
-            <span>
-              © 2026 {GYM.brandName} · {GYM.city}
+            <span className="min-w-0 text-center sm:text-left">
+              © 2026 {[GYM.brandName, GYM.city].filter(Boolean).join(" · ")}
             </span>
 
             <nav

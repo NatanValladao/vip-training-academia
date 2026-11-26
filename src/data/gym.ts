@@ -2,9 +2,10 @@ export type ModalidadeId =
   | "personalizado"
   | "musculacao"
   | "funcional"
-  | "integrado";
+  | "integrado"
+  | (string & {});
 
-export type ShiftId = "manha" | "tarde" | "noite" | "sabado";
+export type ShiftId = "manha" | "tarde" | "noite" | "sabado" | (string & {});
 
 export interface ImageAsset {
   src: string;
@@ -45,7 +46,33 @@ export interface SocialBadge {
   image: ImageAsset;
 }
 
-export const GYM = {
+export interface GymData {
+  brandName: string;
+  shortName: string;
+  city: string;
+  address: string;
+  cep: string;
+  whatsappNumber: string;
+  whatsappDisplay: string;
+  instagramHandle: string;
+  instagramUrl: string;
+  tecnofitUrl: string;
+  mapsUrl: string;
+  hours: readonly OpeningHoursRow[];
+  pillars: readonly string[];
+  benefits: readonly string[];
+  modalidades: readonly Modalidade[];
+  shifts: readonly ShiftOption[];
+  images: {
+    hero: readonly [ImageAsset, ImageAsset];
+    experience: readonly ImageAsset[];
+    takeoverBleed: ImageAsset;
+    appBackdrop: ImageAsset;
+    socials: readonly [ImageAsset, ImageAsset, ImageAsset, ImageAsset];
+  };
+}
+
+export const DEMO_GYM: GymData = {
   brandName: "VIP Training Academia",
   shortName: "VIP TRAINING",
   city: "Cordeiro – RJ",
@@ -253,4 +280,6 @@ export const GYM = {
       },
     ] satisfies [ImageAsset, ImageAsset, ImageAsset, ImageAsset],
   },
-} as const;
+};
+
+export const GYM: GymData = { ...DEMO_GYM };

@@ -4,6 +4,7 @@ import { GYM, type ModalidadeId, type ShiftId } from "../data/gym";
 import {
   buildBookingMessage,
   buildWhatsAppBookingUrl,
+  MAX_BOOKING_NAME_LENGTH,
   validateBookingInput,
 } from "../lib/booking";
 import { isBrowserVisualRuntime } from "../lib/gsapSetup";
@@ -266,7 +267,10 @@ export function BookingModal({
               <Check className="h-4 w-4" aria-hidden="true" />
               <span>Mensagem pronta</span>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)]">
+            <p
+              dir="auto"
+              className="mt-3 text-sm leading-relaxed text-[var(--ink-primary)] [overflow-wrap:anywhere]"
+            >
               “{submitted.message}”
             </p>
           </div>
@@ -306,7 +310,7 @@ export function BookingModal({
               type="text"
               required
               autoFocus
-              maxLength={100}
+              maxLength={MAX_BOOKING_NAME_LENGTH}
               autoComplete="name"
               enterKeyHint="send"
               placeholder="Como prefere ser chamado"
@@ -330,73 +334,77 @@ export function BookingModal({
             )}
           </div>
 
-          <fieldset>
-            <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-              Modalidade
-            </legend>
-            <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {GYM.modalidades.map((item) => {
-                const active = modalidadeId === item.id;
-                const radioId = `booking-mod-${item.id}`;
-                return (
-                  <label
-                    key={item.id}
-                    htmlFor={radioId}
-                    className={`pressable forced-colors-option relative flex min-h-11 cursor-pointer items-center border px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-[0.06em] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink-primary)] ${
-                      active
-                        ? "border-[var(--surface-crimson)] bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
-                        : "border-white/35 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] hover:border-white/65"
-                    }`}
-                  >
-                    <input
-                      id={radioId}
-                      type="radio"
-                      name="modalidade"
-                      value={item.id}
-                      checked={active}
-                      onChange={() => setModalidadeId(item.id)}
-                      className="sr-only"
-                    />
-                    <span>{item.name}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          {GYM.modalidades.length > 0 && (
+            <fieldset>
+              <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+                Modalidade
+              </legend>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {GYM.modalidades.map((item) => {
+                  const active = modalidadeId === item.id;
+                  const radioId = `booking-mod-${item.id}`;
+                  return (
+                    <label
+                      key={item.id}
+                      htmlFor={radioId}
+                      className={`pressable forced-colors-option relative flex min-h-11 min-w-0 cursor-pointer items-center border px-3.5 py-2.5 text-left text-xs font-bold uppercase tracking-[0.06em] [overflow-wrap:anywhere] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink-primary)] ${
+                        active
+                          ? "border-[var(--surface-crimson)] bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
+                          : "border-white/35 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] hover:border-white/65"
+                      }`}
+                    >
+                      <input
+                        id={radioId}
+                        type="radio"
+                        name="modalidade"
+                        value={item.id}
+                        checked={active}
+                        onChange={() => setModalidadeId(item.id)}
+                        className="sr-only"
+                      />
+                      <span className="min-w-0">{item.name}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
 
-          <fieldset>
-            <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
-              Melhor turno
-            </legend>
-            <div className="mt-2.5 grid grid-cols-2 gap-2">
-              {GYM.shifts.map((shift) => {
-                const active = shiftId === shift.id;
-                const radioId = `booking-shift-${shift.id}`;
-                return (
-                  <label
-                    key={shift.id}
-                    htmlFor={radioId}
-                    className={`tabular-nums pressable forced-colors-option relative flex min-h-11 cursor-pointer items-center justify-center border px-3 py-2.5 text-center text-xs font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink-primary)] ${
-                      active
-                        ? "border-[var(--surface-crimson)] bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
-                        : "border-white/35 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] hover:border-white/65"
-                    }`}
-                  >
-                    <input
-                      id={radioId}
-                      type="radio"
-                      name="shift"
-                      value={shift.id}
-                      checked={active}
-                      onChange={() => setShiftId(shift.id)}
-                      className="sr-only"
-                    />
-                    <span>{shift.label}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
+          {GYM.shifts.length > 0 && (
+            <fieldset>
+              <legend className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--ink-secondary)]">
+                Melhor turno
+              </legend>
+              <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {GYM.shifts.map((shift) => {
+                  const active = shiftId === shift.id;
+                  const radioId = `booking-shift-${shift.id}`;
+                  return (
+                    <label
+                      key={shift.id}
+                      htmlFor={radioId}
+                      className={`tabular-nums pressable forced-colors-option relative flex min-h-11 min-w-0 cursor-pointer items-center justify-center border px-3 py-2.5 text-center text-xs font-semibold [overflow-wrap:anywhere] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--ink-primary)] ${
+                        active
+                          ? "border-[var(--surface-crimson)] bg-[var(--surface-crimson)] text-[var(--ink-primary)]"
+                          : "border-white/35 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] hover:border-white/65"
+                      }`}
+                    >
+                      <input
+                        id={radioId}
+                        type="radio"
+                        name="shift"
+                        value={shift.id}
+                        checked={active}
+                        onChange={() => setShiftId(shift.id)}
+                        className="sr-only"
+                      />
+                      <span className="min-w-0">{shift.label}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
 
           <button
             type="submit"
