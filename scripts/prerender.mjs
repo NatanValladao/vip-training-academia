@@ -34,5 +34,11 @@ fs.writeFileSync(
 );
 fs.writeFileSync(path.join(distDir, "llms.txt"), mod.buildLlmsTxt(siteUrl), "utf8");
 
-fs.rmSync(ssrDir, { recursive: true, force: true });
-console.log(`Prerendered dist/index.html (${appHtml.length} chars) + SEO files for ${siteUrl}`);
+try {
+  fs.rmSync(ssrDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+} catch {
+  // Windows may briefly keep the imported SSR bundle locked until process exit.
+}
+process.stdout.write(
+  `Prerendered dist/index.html (${appHtml.length} chars) + SEO files for ${siteUrl}\n`,
+);
