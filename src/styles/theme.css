@@ -168,6 +168,10 @@
   transform: translate3d(0, 118%, 0);
 }
 
+.roll-label-clone-text::before {
+  content: attr(data-label);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .kinetic-trigger:hover .roll-label-primary {
     transform: translate3d(0, -118%, 0);
@@ -175,6 +179,11 @@
 
   .kinetic-trigger:hover .roll-label-clone {
     transform: translate3d(0, 0, 0);
+  }
+
+  .faq-question-btn:hover {
+    border-color: rgba(255, 51, 64, 0.55);
+    color: var(--ink-primary);
   }
 }
 
@@ -381,7 +390,8 @@ dialog.booking-dialog[open]:where(:not([data-closing]))::backdrop {
   }
 
   dialog.booking-dialog,
-  .dock-monolith {
+  .dock-monolith,
+  .faq-question-btn[aria-expanded="true"] {
     border: 2px solid ButtonBorder;
   }
 }

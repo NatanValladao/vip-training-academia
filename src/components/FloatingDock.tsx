@@ -18,11 +18,12 @@ const NAV_LINKS = [
   { href: "#experiencia", label: "A Experiência" },
   { href: "#modalidades", label: "Modalidades", hasSubmenu: true },
   { href: "#app", label: "App & Benefícios" },
+  { href: "#duvidas", label: "Dúvidas" },
   { href: "#contato", label: "Localização & Horários" },
 ] as const;
 
-// 8 stacked cells top-to-bottom; bottom-most row closest to dock animates immediately
-const TOTAL_STACK_ROWS = 8;
+// 9 stacked cells top-to-bottom; bottom-most row closest to dock animates immediately
+const TOTAL_STACK_ROWS = 9;
 
 function rowDelayStyle(rowIndex: number, reduce: boolean): CSSProperties {
   const ms = reduce ? 0 : (TOTAL_STACK_ROWS - 1 - rowIndex) * 15;

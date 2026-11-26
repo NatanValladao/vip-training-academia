@@ -16,6 +16,7 @@ describe("App full assembly", () => {
       "experiencia",
       "modalidades",
       "app",
+      "duvidas",
       "contato",
     ]) {
       expect(container.querySelector(`#${id}`)).toBeInTheDocument();

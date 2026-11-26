@@ -152,6 +152,32 @@ export const WORST_CASE_GYM: GymData = {
       whatsappPhrase: "no sábado ou feriado",
     },
   ],
+  faqs: [
+    {
+      id: "worst-long",
+      question:
+        "Como funciona o acompanhamento individualizado de reabilitação postural, check-in via Wellhub (Gympass) Platinum+ e agendamento para feriados municipais no Centro?",
+      answer:
+        "Cada aluno passa por avaliação inicial de mobilidade e força, recebe prescrição atualizada no aplicativo Tecnofit e treina com acompanhamento direto na sala. Para planos corporativos como Wellhub (Gympass) e TotalPass ou dúvidas sobre horários em vésperas de feriado, fale com bartholomew.fitzgerald@northwind-industries-holdings.example.com ou envie mensagem no WhatsApp.",
+    },
+    {
+      id: "worst-short",
+      question: "?",
+      answer: "Sim.",
+    },
+    {
+      id: "worst-unbreakable",
+      question: "Posso alterar Benachrichtigungseinstellungen e ficha no aplicativo?",
+      answer:
+        "TreinamentoCardiorrespiratórioMetabólico <script>alert(1)</script> &amp; **sem atalhos** — ajustes feitos direto com o professor responsável.",
+    },
+    {
+      id: "worst-multiscript",
+      question: "Atendem alunos internacionais · Đặng Thị Ngọc Hân · نور الهدى عبد الرحمن · 👩🏽‍💻?",
+      answer:
+        "Sim, montamos o treino de acordo com o objetivo e nível de experiência de cada pessoa, com ficha visual no aplicativo Tecnofit.",
+    },
+  ],
   images: {
     hero: [DEMO_GYM.images.hero[0], BROKEN_IMAGE],
     experience: [
@@ -184,6 +210,7 @@ export const EMPTY_GYM: GymData = {
   benefits: [],
   modalidades: [],
   shifts: [],
+  faqs: [],
   images: {
     ...DEMO_GYM.images,
     experience: [],
@@ -197,6 +224,7 @@ export const ONE_ITEM_GYM: GymData = {
   benefits: [DEMO_GYM.benefits[0]],
   modalidades: [DEMO_GYM.modalidades[0]],
   shifts: [DEMO_GYM.shifts[0]],
+  faqs: [DEMO_GYM.faqs[0]],
   images: {
     ...DEMO_GYM.images,
     experience: [DEMO_GYM.images.experience[0]],
@@ -287,6 +315,14 @@ export const MANY_GYM: GymData = {
     { id: "almoco", label: "Almoço (12h–13h)", whatsappPhrase: "no almoço" },
     { id: "fim-tarde", label: "Fim de tarde (17h–18h)", whatsappPhrase: "no fim de tarde" },
     { id: "noite-tarde", label: "Noite (20h–21h)", whatsappPhrase: "às 20h" },
+  ],
+  faqs: [
+    ...DEMO_GYM.faqs,
+    ...DEMO_GYM.faqs.map((item, i) => ({
+      ...item,
+      id: `${item.id}-extra-${i + 1}`,
+      question: `${item.question} (Parte ${i + 2})`,
+    })),
   ],
   images: {
     ...DEMO_GYM.images,

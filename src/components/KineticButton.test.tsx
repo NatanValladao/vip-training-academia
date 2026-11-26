@@ -16,6 +16,7 @@ describe("KineticButton and PreloaderCurtain", () => {
 
     const button = screen.getByRole("button", { name: "Agendar aula grátis" });
     expect(button).toBeInTheDocument();
+    expect(button.textContent).toBe("Agendar aula grátis");
     await user.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });

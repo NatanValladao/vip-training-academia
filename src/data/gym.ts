@@ -39,6 +39,12 @@ export interface OpeningHoursRow {
   hours: string;
 }
 
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface SocialBadge {
   code: string;
   label: string;
@@ -63,6 +69,7 @@ export interface GymData {
   benefits: readonly string[];
   modalidades: readonly Modalidade[];
   shifts: readonly ShiftOption[];
+  faqs: readonly FaqItem[];
   images: {
     hero: readonly [ImageAsset, ImageAsset];
     experience: readonly ImageAsset[];
@@ -76,7 +83,7 @@ export const DEMO_GYM: GymData = {
   brandName: "VIP Training Academia",
   shortName: "VIP TRAINING",
   city: "Cordeiro – RJ",
-  address: "Rua José Carlos Boareto, 50 – Loteamento Cesinha",
+  address: "Rua José Carlos Boareto, 50 – Centro",
   cep: "CEP 28540-000",
   whatsappNumber: "5522981321069",
   whatsappDisplay: "(22) 98132-1069",
@@ -84,7 +91,7 @@ export const DEMO_GYM: GymData = {
   instagramUrl: "https://www.instagram.com/viptrainingacademia_/",
   tecnofitUrl: "https://app.tecnofit.com.br/tfRedirect?u=F1A14A48C810",
   mapsUrl:
-    "https://www.google.com/maps/search/?api=1&query=Rua+Jos%C3%A9+Carlos+Boareto+50+Loteamento+Cesinha+Cordeiro+RJ+28540-000",
+    "https://www.google.com/maps/search/?api=1&query=Rua+Jos%C3%A9+Carlos+Boareto+50+Centro+Cordeiro+RJ+28540-000",
   hours: [
     { days: "Segunda a Quinta", hours: "06h às 21h" },
     { days: "Sexta-feira", hours: "06h às 20h" },
@@ -174,6 +181,44 @@ export const DEMO_GYM: GymData = {
       whatsappPhrase: "no sábado de manhã",
     },
   ] satisfies ShiftOption[],
+  faqs: [
+    {
+      id: "wellhub-totalpass",
+      question: "A VIP Training aceita Wellhub (Gympass) e TotalPass?",
+      answer:
+        "Aceitamos Wellhub (Gympass) e TotalPass nas modalidades presenciais. Para confirmar qual plano do seu benefício libera o check-in aqui, mande uma mensagem no WhatsApp ou fale direto na recepção.",
+    },
+    {
+      id: "aula-experimental",
+      question: "Como funciona a aula experimental grátis?",
+      answer:
+        "Você escolhe a modalidade e o melhor turno por aqui, pelo WhatsApp ou pelo aplicativo Tecnofit. No dia combinado, um instrutor acompanha o treino inteiro com você para ajustar carga e execução antes de decidir sobre o plano.",
+    },
+    {
+      id: "iniciantes",
+      question: "Nunca treinei antes. Dá para começar do zero?",
+      answer:
+        "Sim. A ficha inicial parte do seu condicionamento atual e dos seus objetivos, com acompanhamento técnico direto na sala. Você não fica sozinho tentando decifrar aparelho ou movimento.",
+    },
+    {
+      id: "modalidades-app",
+      question: "Quais modalidades existem e como funciona o app Tecnofit?",
+      answer:
+        "Trabalhamos com Treinamento Personalizado, Musculação, Treinamento Funcional e Treinamento Integrado. Sua ficha, o registro de cargas e o histórico de presença ficam reunidos no aplicativo Tecnofit, atualizado conforme você evolui.",
+    },
+    {
+      id: "endereco-horarios",
+      question: "Onde fica a academia e quais são os horários?",
+      answer:
+        "Ficamos na Rua José Carlos Boareto, 50, no Centro de Cordeiro – RJ (CEP 28540-000). Abrimos de segunda a quinta das 06h às 21h, sexta das 06h às 20h e sábado das 08h às 12h.",
+    },
+    {
+      id: "tx-personal-planos",
+      question: "A antiga TX Personal virou VIP Training Academia? Como consultar planos?",
+      answer:
+        "Sim. A antiga TX Personal passou por uma nova gestão e agora opera como VIP Training Academia no mesmo endereço, no Centro de Cordeiro. Os planos variam conforme a modalidade e a frequência semanal — os valores atualizados são passados pelo WhatsApp ou na recepção.",
+    },
+  ] satisfies FaqItem[],
   images: {
     hero: [
       {

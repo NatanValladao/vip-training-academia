@@ -4,6 +4,7 @@ import { BoldTakeoverSection } from "./components/BoldTakeoverSection";
 import { BookingModal } from "./components/BookingModal";
 import { ContactFooterSection } from "./components/ContactFooterSection";
 import { ExperienceSection } from "./components/ExperienceSection";
+import { FaqSection } from "./components/FaqSection";
 import { FloatingDock } from "./components/FloatingDock";
 import { HeroSection } from "./components/HeroSection";
 import { ModalidadesSection } from "./components/ModalidadesSection";
@@ -84,6 +85,7 @@ export function App() {
           <BoldTakeoverSection />
           <ModalidadesSection onSelectModalidade={(id) => openBooking(id)} />
           <AppBenefitsSection onOpenBooking={() => openBooking()} />
+          <FaqSection onOpenBooking={() => openBooking()} />
         </main>
 
         <ContactFooterSection onOpenBooking={() => openBooking()} />

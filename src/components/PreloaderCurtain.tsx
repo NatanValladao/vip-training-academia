@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ensureGsapRegistered,
   gsap,
@@ -12,6 +12,9 @@ export interface PreloaderCurtainProps {
   onComplete?: () => void;
 }
 
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
 export function PreloaderCurtain({
   reducedMotion: reducedMotionProp,
   onComplete,
@@ -19,19 +22,28 @@ export function PreloaderCurtain({
   const { reducedMotion: contextReducedMotion } = useSmoothScroll();
   const skip =
     (reducedMotionProp ?? contextReducedMotion) || !isBrowserVisualRuntime();
-  const [visible, setVisible] = useState(!skip);
+  // Start false so SSR prerendered HTML matches client hydration 1:1 without blocking initial content.
+  const [visible, setVisible] = useState(false);
   const curtainRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const markRef = useRef<HTMLDivElement>(null);
+  const hasPlayedRef = useRef(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
+    if (hasPlayedRef.current) return;
     if (skip) {
-      setVisible(false);
+      hasPlayedRef.current = true;
       onCompleteRef.current?.();
       return;
     }
+    setVisible(true);
+  }, [skip]);
+
+  useEffect(() => {
+    if (!visible || hasPlayedRef.current) return;
+    hasPlayedRef.current = true;
 
     ensureGsapRegistered();
     const curtain = curtainRef.current;
@@ -69,7 +81,7 @@ export function PreloaderCurtain({
     }, curtainRef);
 
     return () => ctx.revert();
-  }, [skip]);
+  }, [visible]);
 
   if (!visible) return null;
 

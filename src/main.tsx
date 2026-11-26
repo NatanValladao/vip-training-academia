@@ -1,15 +1,15 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "lenis/dist/lenis.css";
 import "./styles/theme.css";
 import { App } from "./App";
 
-const root = createRoot(document.getElementById("root")!);
+const container = document.getElementById("root")!;
 
 async function mount() {
   if (import.meta.env.DEV) {
     const { DevBreakUiRoot } = await import("./dev/BreakUiToggle");
-    root.render(
+    createRoot(container).render(
       <StrictMode>
         <DevBreakUiRoot />
       </StrictMode>,
@@ -17,11 +17,18 @@ async function mount() {
     return;
   }
 
-  root.render(
+  const app = (
     <StrictMode>
       <App />
-    </StrictMode>,
+    </StrictMode>
   );
+
+  // Hydrate build-time prerendered HTML cleanly; fall back to client mount if empty.
+  if (container.firstElementChild) {
+    hydrateRoot(container, app);
+  } else {
+    createRoot(container).render(app);
+  }
 }
 
 void mount();

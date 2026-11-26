@@ -56,6 +56,8 @@ export function KineticButton({
     };
   }, [magneticStrength, reducedMotion]);
 
+  const stringLabel = typeof children === "string" ? children : undefined;
+
   const innerContent = (
     <span className="roll-label inline-flex items-center justify-center gap-1.5">
       <span className="roll-label-primary inline-flex items-center gap-1.5">
@@ -66,7 +68,12 @@ export function KineticButton({
         aria-hidden="true"
         className="roll-label-clone inline-flex items-center gap-1.5"
       >
-        <span>{children}</span>
+        {/* Use CSS attr() for string labels so DOM/AI scrapers never read doubled CTA anchor text. */}
+        {stringLabel ? (
+          <span className="roll-label-clone-text" data-label={stringLabel} />
+        ) : (
+          <span>{children}</span>
+        )}
         {icon}
       </span>
     </span>
