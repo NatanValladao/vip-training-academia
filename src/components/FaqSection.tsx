@@ -26,7 +26,6 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
   );
   const sectionRef = useRef<HTMLElement>(null);
   const prevOpenIdRef = useRef<string | null>(GYM.faqs[0]?.id ?? null);
-  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const questionRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const panelRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const bubbleRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -131,216 +130,37 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
       ensureGsapRegistered();
     }
 
-    // 1. Collapse previously open item with BoldTakeover smash physics (no particles):
-    // anticipation coil -> power4.in slam shut -> crush squash + decaying micro-rumble -> elastic settle.
+    // 1. Collapse previously open item immediately (no closing animation)
     if (prevId) {
-      const rowEl = rowRefs.current[prevId];
       const qEl = questionRefs.current[prevId];
       const panelEl = panelRefs.current[prevId];
       const bubbleEl = bubbleRefs.current[prevId];
       const avatarEl = avatarRefs.current[prevId];
 
-      if (shouldAnimate) {
-        gsap.killTweensOf(
-          [rowEl, qEl, panelEl, bubbleEl, avatarEl].filter(Boolean),
-        );
-        if (rowEl) {
-          gsap.set(rowEl, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%" });
-        }
-
-        const closeTl = gsap.timeline();
-
-        // Phase 1: ANTICIPATION — question and reply coil slightly apart to build tension
-        closeTl.addLabel("anticipation", 0);
-        if (qEl) {
-          closeTl.to(
-            qEl,
-            {
-              y: -4,
-              scaleX: 1.02,
-              scaleY: 0.92,
-              rotation: -0.6,
-              duration: 0.1,
-              ease: "power2.inOut",
-              transformOrigin: "0% 100%",
-            },
-            "anticipation",
-          );
-        }
-        if (bubbleEl) {
-          closeTl.to(
-            bubbleEl,
-            {
-              y: 6,
-              scaleX: 1.035,
-              scaleY: 0.91,
-              duration: 0.1,
-              ease: "power2.inOut",
-              transformOrigin: "100% 0%",
-            },
-            "anticipation",
-          );
-        }
-        if (avatarEl) {
-          closeTl.to(
-            avatarEl,
-            {
-              y: 5,
-              scale: 1.12,
-              rotation: 10,
-              duration: 0.1,
-              ease: "power2.inOut",
-            },
-            "anticipation",
-          );
-        }
-
-        // Phase 2: ACCELERATION + STRETCH — violent exponential power4.in slam into the closed seam
-        closeTl.addLabel("launch", 0.1);
-        if (qEl) {
-          closeTl.to(
-            qEl,
-            {
-              width: "100%",
-              y: 3,
-              scaleX: 0.96,
-              scaleY: 1.14,
-              rotation: 0,
-              duration: 0.11,
-              ease: "power4.in",
-            },
-            "launch",
-          );
-        }
-        if (bubbleEl) {
-          closeTl.to(
-            bubbleEl,
-            {
-              y: -14,
-              scaleX: 0.84,
-              scaleY: 1.24,
-              opacity: 0,
-              duration: 0.11,
-              ease: "power4.in",
-            },
-            "launch",
-          );
-        }
-        if (avatarEl) {
-          closeTl.to(
-            avatarEl,
-            {
-              y: -12,
-              scale: 0.65,
-              rotation: -18,
-              opacity: 0,
-              duration: 0.1,
-              ease: "power4.in",
-            },
-            "launch",
-          );
-        }
-        if (panelEl) {
-          closeTl.to(
-            panelEl,
-            {
-              height: 0,
-              opacity: 0,
-              duration: 0.11,
-              ease: "power4.in",
-            },
-            "launch",
-          );
-        }
-
-        // Phase 3: IMPACT — exaggerated crush squash + decaying micro-rumble on row
-        closeTl.addLabel("impact", 0.21);
-        if (qEl) {
-          closeTl.to(
-            qEl,
-            {
-              y: 0,
-              scaleX: 1.045,
-              scaleY: 0.84,
-              duration: 0.06,
-              ease: "power4.out",
-            },
-            "impact",
-          );
-        }
-        if (rowEl) {
-          closeTl.to(
-            rowEl,
-            {
-              keyframes: [
-                { x: -5, y: 3, rotation: -0.45, duration: 0.036 },
-                { x: 5.5, y: -3, rotation: 0.45, duration: 0.038 },
-                { x: -3.5, y: -2, rotation: -0.28, duration: 0.04 },
-                { x: 2.5, y: 2, rotation: 0.18, duration: 0.042 },
-                { x: -1, y: 1, rotation: -0.06, duration: 0.044 },
-                { x: 0, y: 0, rotation: 0, duration: 0.046 },
-              ],
-              ease: "none",
-              clearProps: "transform",
-            },
-            "impact",
-          );
-        }
-
-        // Phase 4: FOLLOW-THROUGH & ELASTIC SETTLE
-        closeTl.addLabel("rebound", "impact+=0.06");
-        if (qEl) {
-          closeTl
-            .to(
-              qEl,
-              {
-                scaleX: 0.982,
-                scaleY: 1.06,
-                duration: 0.08,
-                ease: "power2.out",
-              },
-              "rebound",
-            )
-            .to(
-              qEl,
-              {
-                scaleX: 1,
-                scaleY: 1,
-                y: 0,
-                rotation: 0,
-                duration: 0.42,
-                ease: "elastic.out(0.95, 0.38)",
-                clearProps: "transform",
-              },
-              "rebound+=0.08",
-            );
-        }
-      } else {
-        if (qEl) qEl.style.width = "100%";
-        if (panelEl) {
-          panelEl.style.height = "0px";
-          panelEl.style.opacity = "0";
-        }
-        if (bubbleEl) bubbleEl.style.opacity = "0";
-        if (avatarEl) avatarEl.style.opacity = "0";
+      gsap.killTweensOf([qEl, panelEl, bubbleEl, avatarEl].filter(Boolean));
+      if (qEl) {
+        gsap.set(qEl, { width: "100%", scaleX: 1, scaleY: 1, y: 0, rotation: 0 });
+      }
+      if (panelEl) {
+        gsap.set(panelEl, { height: 0, opacity: 0 });
+      }
+      if (bubbleEl) {
+        gsap.set(bubbleEl, { opacity: 0, scaleX: 1, scaleY: 1, y: 0 });
+      }
+      if (avatarEl) {
+        gsap.set(avatarEl, { opacity: 0, scale: 0.72, rotation: 0 });
       }
     }
 
     // 2. Expand newly active item with anticipation, squash & stretch, and elastic settle
     if (openId) {
-      const rowEl = rowRefs.current[openId];
       const qEl = questionRefs.current[openId];
       const panelEl = panelRefs.current[openId];
       const bubbleEl = bubbleRefs.current[openId];
       const avatarEl = avatarRefs.current[openId];
 
       if (shouldAnimate) {
-        gsap.killTweensOf(
-          [rowEl, qEl, panelEl, bubbleEl, avatarEl].filter(Boolean),
-        );
-        if (rowEl) {
-          gsap.set(rowEl, { x: 0, y: 0, rotation: 0 });
-        }
+        gsap.killTweensOf([qEl, panelEl, bubbleEl, avatarEl].filter(Boolean));
         const tl = gsap.timeline();
 
         if (qEl) {
@@ -348,8 +168,6 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
           tl.to(
             qEl,
             {
-              y: 0,
-              rotation: 0,
               scaleX: 1.012,
               scaleY: 0.955,
               duration: 0.055,
@@ -434,14 +252,12 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
             avatarEl,
             {
               opacity: 0,
-              y: 8,
               scale: 0.68,
               rotation: -14,
               transformOrigin: "50% 50%",
             },
             {
               opacity: 1,
-              y: -2,
               scale: 1.13,
               rotation: 5,
               duration: 0.14,
@@ -451,7 +267,6 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
           ).to(
             avatarEl,
             {
-              y: 0,
               scale: 1,
               rotation: 0,
               duration: 0.32,
@@ -481,7 +296,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
       ref={sectionRef}
       id="duvidas"
       data-dock-band="obsidian"
-      className="relative overflow-x-clip border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] py-24 sm:py-32"
+      className="relative border-t border-[var(--border-hairline)] bg-[var(--surface-obsidian)] py-24 sm:py-32"
     >
       <div className="mx-auto max-w-3xl px-5 sm:px-8">
         <div className="faq-header">
@@ -509,13 +324,7 @@ export function FaqSection({ onOpenBooking }: FaqSectionProps) {
               const panelId = `faq-panel-${item.id}`;
 
               return (
-                <div
-                  key={item.id}
-                  ref={(el) => {
-                    rowRefs.current[item.id] = el;
-                  }}
-                  className="min-w-0"
-                >
+                <div key={item.id} className="min-w-0">
                   <h3 className="m-0">
                     <button
                       ref={(el) => {
