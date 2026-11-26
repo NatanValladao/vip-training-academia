@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import { DEMO_GYM } from "../data/gym";
 import {
@@ -55,5 +57,53 @@ describe("SEO and structured data builders", () => {
     expect(llms).toContain("TX Personal");
     expect(llms).toContain("Wellhub (Gympass)");
     expect(llms).not.toContain("Loteamento Cesinha");
+  });
+
+  test("configures Cloudflare Workers Static Assets with workers.dev-only noindex", () => {
+    const repoRoot = resolve(process.cwd());
+    const rawWrangler = readFileSync(resolve(repoRoot, "wrangler.jsonc"), "utf8");
+    const stripped = rawWrangler.replace(/^\s*\/\/.*$/gm, "");
+    const config = JSON.parse(stripped) as {
+      name?: string;
+      main?: string;
+      compatibility_date?: string;
+      assets?: { directory?: string; not_found_handling?: string };
+    };
+
+    expect(config.name).toBe("vip-training-academia");
+    expect(config.main).toBeUndefined();
+    expect(config.compatibility_date).toBe("2026-11-26");
+    expect(config.assets?.directory).toBe("./dist");
+    expect(config.assets?.not_found_handling).toBe("404-page");
+
+    const rawHeaders = readFileSync(
+      resolve(repoRoot, "public/_headers"),
+      "utf8",
+    );
+    const rules = new Map<string, string[]>();
+    let currentPattern: string | null = null;
+
+    for (const line of rawHeaders.split(/\r?\n/)) {
+      if (!line.trim() || line.trim().startsWith("#")) continue;
+      if (!/^\s/.test(line)) {
+        currentPattern = line.trim();
+        rules.set(currentPattern, []);
+      } else if (currentPattern) {
+        rules.get(currentPattern)?.push(line.trim());
+      }
+    }
+
+    for (const pattern of rules.keys()) {
+      const splatCount = (pattern.match(/\*/g) ?? []).length;
+      expect(splatCount).toBeLessThanOrEqual(1);
+    }
+
+    expect(rules.get("https://:worker.:subdomain.workers.dev/*")).toContain(
+      "X-Robots-Tag: noindex",
+    );
+    expect(rules.get("/*") ?? []).not.toContain("X-Robots-Tag: noindex");
+    expect(rules.get("/assets/*")).toContain(
+      "Cache-Control: public, max-age=31536000, immutable",
+    );
   });
 });

@@ -1,0 +1,9 @@
+{
+  // Assets-only Cloudflare Worker serving Vite + prerender.mjs output from ./dist
+  "name": "vip-training-academia",
+  "compatibility_date": "2026-11-26",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
