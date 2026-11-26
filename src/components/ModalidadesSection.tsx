@@ -176,7 +176,6 @@ export function ModalidadesSection({
       ref={sectionRef}
       id="modalidades"
       data-dock-band="obsidian"
-      aria-labelledby="modalidades-heading"
       className="relative bg-[var(--surface-obsidian)] py-24 sm:py-36"
     >
       <div className="mx-auto max-w-[1360px] px-5 sm:px-8">
@@ -185,7 +184,7 @@ export function ModalidadesSection({
           <div className="relative inline-block">
             <span
               aria-hidden="true"
-              className="mod-title-echo font-display pointer-events-none absolute inset-x-0 -top-2 select-none text-[clamp(3.4rem,13.5vw,12rem)] font-black leading-[0.82] text-[var(--accent-crimson)]/15 will-change-transform"
+              className="mod-title-echo font-display pointer-events-none absolute inset-x-0 -top-2 select-none text-[clamp(3.4rem,13.5vw,12rem)] font-black leading-[0.82] text-[var(--accent-crimson)]/15"
               style={{ transform: "scaleY(1.22)" }}
             >
               MODALIDADES
@@ -201,7 +200,7 @@ export function ModalidadesSection({
                   aria-hidden="true"
                   className="motion-mask"
                 >
-                  <span className="mod-title-char inline-block will-change-transform">
+                  <span className="mod-title-char inline-block">
                     {char}
                   </span>
                 </span>
@@ -219,16 +218,21 @@ export function ModalidadesSection({
           {GYM.modalidades.map((item, index) => (
             <article
               key={item.id}
-              className={`mod-card group pressable hover-lift relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-left will-change-transform has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--ink-primary)] ${
+              className={`mod-card group pressable hover-lift relative flex aspect-[2/3] w-full flex-col justify-end overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] text-left has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-[var(--ink-primary)] ${
                 index % 2 === 1 ? "md:mt-24" : ""
               }`}
             >
-              <img
-                src={item.image}
-                alt={item.alt}
-                loading="lazy"
-                className="mod-card-media hover-zoom-img absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-              />
+              <picture>
+                <source srcSet={item.webp} type="image/webp" />
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  width={item.width}
+                  height={item.height}
+                  loading="lazy"
+                  className="mod-card-media hover-zoom-img absolute inset-0 h-full w-full object-cover object-center"
+                />
+              </picture>
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -238,7 +242,7 @@ export function ModalidadesSection({
                 }}
               />
 
-              <div className="relative z-10 flex flex-col gap-3 p-6 sm:p-8">
+              <div className="forced-colors-plate relative z-10 flex flex-col gap-3 p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-3">
                   <span className="inline-flex h-10 w-10 items-center justify-center border border-white/25 bg-[var(--surface-obsidian)]/75">
                     <ModalidadeIcon icon={item.icon} />

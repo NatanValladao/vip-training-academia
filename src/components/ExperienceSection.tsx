@@ -162,7 +162,6 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
       ref={sectionRef}
       id="experiencia"
       data-dock-band="obsidian"
-      aria-labelledby="experiencia-heading"
       className="relative bg-[var(--surface-obsidian)] pt-24 pb-20 sm:pt-32 sm:pb-28"
     >
       {/* Opening bold editorial statement */}
@@ -219,16 +218,21 @@ export function ExperienceSection({ onOpenBooking }: ExperienceSectionProps) {
           {GYM.images.experience.map((photo, index) => (
             <figure
               key={photo.src}
-              className={`exp-photo-frame group overflow-hidden bg-[var(--surface-elevated)] will-change-transform ${
+              className={`exp-photo-frame group overflow-hidden bg-[var(--surface-elevated)] ${
                 DESKTOP_GRID_PLACEMENTS[index] ?? "aspect-[4/5]"
               } ${index % 2 === 1 ? "mt-6 lg:mt-0" : ""}`}
             >
-              <img
-                src={photo.src}
-                alt={photo.alt}
-                loading="lazy"
-                className="hover-zoom-img h-full w-full object-cover opacity-85 brightness-90"
-              />
+              <picture>
+                <source srcSet={photo.webp} type="image/webp" />
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  width={photo.width}
+                  height={photo.height}
+                  loading="lazy"
+                  className="hover-zoom-img h-full w-full object-cover opacity-85 brightness-90"
+                />
+              </picture>
             </figure>
           ))}
         </div>

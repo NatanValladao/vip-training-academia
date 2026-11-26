@@ -38,8 +38,8 @@ describe("App full assembly", () => {
     });
     expect(dialog).toBeInTheDocument();
     expect(
-      within(dialog).getByRole("button", { name: "Treinamento Integrado" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      within(dialog).getByRole("radio", { name: "Treinamento Integrado" }),
+    ).toBeChecked();
   });
 
   test("opening BookingModal from inside the bottom-up drawer closes drawer and restores focus to menu button on Escape", async () => {
@@ -49,7 +49,7 @@ describe("App full assembly", () => {
     const menuButton = screen.getByRole("button", { name: /abrir menu/i });
     await user.click(menuButton);
     const nav = screen.getByRole("navigation", {
-      name: /navegação principal/i,
+      name: /^principal$/i,
     });
     const drawerCta = nav.querySelector("button");
     expect(drawerCta).not.toBeNull();
@@ -60,7 +60,7 @@ describe("App full assembly", () => {
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(
-        screen.queryByRole("navigation", { name: /navegação principal/i }),
+        screen.queryByRole("navigation", { name: /^principal$/i }),
       ).not.toBeInTheDocument();
     });
 

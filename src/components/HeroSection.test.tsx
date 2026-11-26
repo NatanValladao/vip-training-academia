@@ -33,9 +33,19 @@ describe("HeroSection and ExperienceSection", () => {
     expect(slide2Button).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText(/rua josé carlos boareto, 50/i)).toBeInTheDocument();
     expect(screen.getAllByText(/treine todo dia/i).length).toBeGreaterThan(0);
+
+    // WCAG 2.2.2 visible pause/play control swaps accessible label without aria-pressed
+    const pauseButton = screen.getByRole("button", {
+      name: /pausar apresentação da capa/i,
+    });
+    expect(pauseButton).not.toHaveAttribute("aria-pressed");
+    await user.click(pauseButton);
+    expect(
+      screen.getByRole("button", { name: /retomar apresentação da capa/i }),
+    ).not.toHaveAttribute("aria-pressed");
   });
 
-  test("does not mount Slide 2 photo until Slide 2 is activated, and pauses auto-advance off-screen", async () => {
+  test("prioritizes LCP hero-1 WebP/JPG with explicit dimensions, defers Slide 2, and observes visibility", async () => {
     let observerCallback:
       | ((entries: Array<{ isIntersecting: boolean }>) => void)
       | null = null;
@@ -56,7 +66,14 @@ describe("HeroSection and ExperienceSection", () => {
     try {
       const { container } = render(<HeroSection onOpenBooking={vi.fn()} />);
 
-      expect(container.querySelector('img[src="/images/hero-1.jpg"]')).toBeInTheDocument();
+      const lcpImg = container.querySelector('img[src="/images/hero-1.jpg"]');
+      expect(lcpImg).toBeInTheDocument();
+      expect(lcpImg).toHaveAttribute("fetchpriority", "high");
+      expect(lcpImg).toHaveAttribute("width", "1800");
+      expect(lcpImg).toHaveAttribute("height", "1200");
+      expect(
+        container.querySelector('source[srcset="/images/hero-1.webp"][type="image/webp"]'),
+      ).toBeInTheDocument();
       expect(container.querySelector('img[src="/images/hero-2.jpg"]')).toBeNull();
       expect(observe).toHaveBeenCalledTimes(1);
       expect(observerCallback).not.toBeNull();

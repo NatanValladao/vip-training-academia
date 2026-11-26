@@ -45,11 +45,11 @@ describe("BookingModal", () => {
     );
 
     expect(
-      screen.getByRole("button", { name: "Treinamento Funcional" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      screen.getByRole("radio", { name: "Treinamento Funcional" }),
+    ).toBeChecked();
 
     await user.type(screen.getByLabelText(/seu nome/i), "João D'Ávila");
-    await user.click(screen.getByRole("button", { name: /sábado/i }));
+    await user.click(screen.getByRole("radio", { name: /sábado/i }));
     await user.click(
       screen.getByRole("button", { name: /continuar no whatsapp/i }),
     );
@@ -66,19 +66,16 @@ describe("BookingModal", () => {
     });
     expect(fallbackLink).toHaveAttribute("href", openedUrl);
 
-    // Focus must stay inside the dialog after form unmounts onto confirmation view
+    // Focus must stay inside the native <dialog> after form swaps onto confirmation view
     const dialog = screen.getByRole("dialog", {
       name: /agendar aula experimental/i,
     });
+    expect(dialog.tagName).toBe("DIALOG");
     expect(dialog.contains(document.activeElement)).toBe(true);
-
-    // If focus somehow falls outside, Tab must pull it back into the dialog
-    (document.activeElement as HTMLElement | null)?.blur();
-    await user.keyboard("{Tab}");
-    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(fallbackLink).toHaveFocus();
   });
 
-  test("locks body scroll while open, closes on Escape, and restores overflow on unmount", async () => {
+  test("opens native top-layer <dialog> without locking body overflow and closes on Escape", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
@@ -90,7 +87,11 @@ describe("BookingModal", () => {
       />,
     );
 
-    expect(document.body.style.overflow).toBe("hidden");
+    const dialog = screen.getByRole("dialog", {
+      name: /agendar aula experimental/i,
+    });
+    expect(dialog).toHaveAttribute("open");
+    expect(document.body.style.overflow).toBe("");
 
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(1);

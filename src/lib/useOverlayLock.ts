@@ -13,6 +13,11 @@ export interface OverlayLockOptions {
   restoreFocusOnClose?: boolean;
 }
 
+/**
+ * Custom-overlay modality lock (used by FloatingDock's bottom monolith where native <dialog>
+ * cannot stay fused to the bottom dock bar). Uses `inert` on background landmarks instead of
+ * mutating `body.style.overflow` so the root scrollbar never shifts layout.
+ */
 export function useOverlayLock({
   open,
   containerRef,
@@ -29,8 +34,14 @@ export function useOverlayLock({
     if (!open) return;
 
     openerRef.current = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const backgroundRegions = Array.from(
+      document.querySelectorAll<HTMLElement>("main, footer"),
+    ).filter((el) => !containerRef.current?.contains(el));
+    const previousInert = backgroundRegions.map((el) => Boolean(el.inert));
+    backgroundRegions.forEach((el) => {
+      el.inert = true;
+    });
+
     stopScroll();
     initialFocusRef?.current?.focus();
 
@@ -69,13 +80,22 @@ export function useOverlayLock({
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
+      backgroundRegions.forEach((el, index) => {
+        el.inert = previousInert[index];
+      });
       startScroll();
       if (restoreFocusOnClose) {
         openerRef.current?.focus();
       }
     };
-  }, [open, containerRef, initialFocusRef, restoreFocusOnClose, stopScroll, startScroll]);
+  }, [
+    open,
+    containerRef,
+    initialFocusRef,
+    restoreFocusOnClose,
+    stopScroll,
+    startScroll,
+  ]);
 }
 
 export function useDelayedUnmount(open: boolean, exitMs: number): boolean {

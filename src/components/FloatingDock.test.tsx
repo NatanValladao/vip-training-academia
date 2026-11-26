@@ -39,27 +39,33 @@ describe("FloatingDock and dockTheme", () => {
     );
   });
 
-  test("opens bottom-up drawer, moves focus inside drawer, traps Tab, closes on Escape, and restores focus to trigger", async () => {
+  test("opens bottom-up drawer, marks background inert without overflow lock, traps Tab, closes on Escape, and restores focus", async () => {
     const user = userEvent.setup();
-    render(
-      <FloatingDock activeBandSurface="obsidian" onOpenBooking={vi.fn()} />,
+    const { container } = render(
+      <>
+        <main>Conteúdo principal</main>
+        <FloatingDock activeBandSurface="obsidian" onOpenBooking={vi.fn()} />
+      </>,
     );
+    const main = container.querySelector("main")!;
 
     const menuButton = screen.getByRole("button", { name: /abrir menu/i });
     await user.click(menuButton);
 
     expect(menuButton).toHaveAttribute("aria-expanded", "true");
     const nav = screen.getByRole("navigation", {
-      name: /navegação principal/i,
+      name: /^principal$/i,
     });
     expect(nav).toBeInTheDocument();
     expect(nav.contains(document.activeElement)).toBe(true);
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(main.inert).toBe(true);
+    expect(document.body.style.overflow).toBe("");
 
     await user.keyboard("{Escape}");
 
     expect(menuButton).toHaveAttribute("aria-expanded", "false");
     expect(menuButton).toHaveFocus();
+    expect(main.inert).toBe(false);
     expect(document.body.style.overflow).toBe("");
   });
 
@@ -81,7 +87,7 @@ describe("FloatingDock and dockTheme", () => {
     ).toHaveAttribute("aria-expanded", "false");
     await waitFor(() => {
       expect(
-        screen.queryByRole("navigation", { name: /navegação principal/i }),
+        screen.queryByRole("navigation", { name: /^principal$/i }),
       ).not.toBeInTheDocument();
     });
 
@@ -131,7 +137,7 @@ describe("FloatingDock and dockTheme", () => {
     expect(onSelectModalidade).toHaveBeenCalledWith("musculacao");
     await waitFor(() => {
       expect(
-        screen.queryByRole("navigation", { name: /navegação principal/i }),
+        screen.queryByRole("navigation", { name: /^principal$/i }),
       ).not.toBeInTheDocument();
     });
   });
@@ -144,7 +150,7 @@ describe("FloatingDock and dockTheme", () => {
 
     await user.click(screen.getByRole("button", { name: /abrir menu/i }));
     const nav = screen.getByRole("navigation", {
-      name: /navegação principal/i,
+      name: /^principal$/i,
     });
 
     await user.click(
@@ -183,7 +189,7 @@ describe("FloatingDock and dockTheme", () => {
       expect(scrollIntoViewSpy).toHaveBeenCalledTimes(1);
       await waitFor(() => {
         expect(
-          screen.queryByRole("navigation", { name: /navegação principal/i }),
+          screen.queryByRole("navigation", { name: /^principal$/i }),
         ).not.toBeInTheDocument();
       });
     } finally {

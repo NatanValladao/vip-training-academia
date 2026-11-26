@@ -20,8 +20,10 @@
   --ink-obsidian: #09090b;
   --border-hairline: rgba(244, 244, 246, 0.14);
   --border-crimson-ink: rgba(9, 9, 11, 0.24);
+  --scrollbar-thumb: #d40a18;
+  --scrollbar-track: #09090b;
   color-scheme: dark;
-  scrollbar-color: #d40a18 #09090b;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }
 
@@ -49,24 +51,6 @@
     color: var(--ink-primary);
   }
 
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: var(--surface-obsidian);
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #2c2c34;
-    border-radius: 0;
-  }
-
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--surface-crimson);
-  }
-
   a {
     text-underline-offset: 4px;
     text-decoration-thickness: 1px;
@@ -75,6 +59,31 @@
   :focus-visible {
     outline: 2px solid var(--ink-primary);
     outline-offset: 3px;
+  }
+}
+
+/* Legacy WebKit scrollbar fallback scoped strictly where standard scrollbar-color is unsupported */
+@supports not (scrollbar-color: auto) {
+  :root {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 0;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-crimson);
   }
 }
 
@@ -175,7 +184,49 @@
   vertical-align: top;
 }
 
-/* Pure CSS UI transitions replacing motion/react */
+/* Native top-layer <dialog> scroll containment + entry/exit transitions */
+dialog.booking-dialog {
+  opacity: 0;
+  transform: scale(0.96);
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+dialog.booking-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.booking-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-out);
+  transition-behavior: allow-discrete;
+}
+
+dialog.booking-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+  transform: scale(1);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+dialog.booking-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(0, 0, 0, 0.85);
+
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+/* Subtle Hero slide & custom dock transitions */
 @keyframes overlay-fade-in {
   from {
     opacity: 0;
@@ -194,25 +245,14 @@
   }
 }
 
-@keyframes modal-panel-in {
+@keyframes hero-slide-in {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes modal-panel-out {
-  from {
-    opacity: 1;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(0.96);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -286,21 +326,16 @@
   animation: overlay-fade-in 650ms var(--ease-out) both;
 }
 
+.hero-slide-enter {
+  animation: hero-slide-in 420ms var(--ease-out) both;
+}
+
 .overlay-backdrop {
   animation: overlay-fade-in 180ms var(--ease-out) both;
 }
 
 .overlay-backdrop[data-state="closing"] {
   animation: overlay-fade-out 160ms var(--ease-out) forwards;
-}
-
-.booking-panel {
-  transform-origin: center;
-  animation: modal-panel-in 220ms var(--ease-out) both;
-}
-
-.booking-panel[data-state="closing"] {
-  animation: modal-panel-out 150ms var(--ease-out) forwards;
 }
 
 .dock-monolith {
@@ -329,11 +364,46 @@
   animation: dock-slide-left 160ms var(--ease-expo-out) both;
 }
 
-html[data-reduced-motion="true"] .hero-fade-in {
+/* Windows Forced Colors (High Contrast) backplates & active selection contrast */
+@media (forced-colors: active) {
+  .forced-colors-plate {
+    background-color: Canvas;
+    color: CanvasText;
+    border: 1px solid CanvasText;
+  }
+
+  .forced-colors-option:has(input:checked) {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  dialog.booking-dialog,
+  .dock-monolith {
+    border: 2px solid ButtonBorder;
+  }
+}
+
+html[data-reduced-motion="true"] dialog.booking-dialog {
+  transform: none;
+  transition-duration: 110ms;
+}
+
+html[data-reduced-motion="true"] dialog.booking-dialog[open]:where(:not([data-closing])) {
+  transform: none;
+
+  @starting-style {
+    opacity: 0;
+    transform: none;
+  }
+}
+
+html[data-reduced-motion="true"] .hero-fade-in,
+html[data-reduced-motion="true"] .hero-slide-enter {
+  animation-name: overlay-fade-in;
   animation-duration: 140ms;
 }
 
-html[data-reduced-motion="true"] .booking-panel,
 html[data-reduced-motion="true"] .dock-monolith,
 html[data-reduced-motion="true"] .dock-row-text,
 html[data-reduced-motion="true"] .dock-slide-in-right,
@@ -343,7 +413,6 @@ html[data-reduced-motion="true"] .dock-slide-in-left {
   animation-delay: 0ms;
 }
 
-html[data-reduced-motion="true"] .booking-panel[data-state="closing"],
 html[data-reduced-motion="true"] .dock-monolith[data-state="closing"] {
   animation-name: overlay-fade-out;
   animation-duration: 110ms;

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GYM } from "../data/gym";
 import { buildDirectWhatsAppUrl } from "../lib/booking";
@@ -21,7 +21,8 @@ const HERO_LINES = ["SUA MELHOR", "VERSÃO", "COMEÇA AQUI"] as const;
 export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   const [activeSlide, setActiveSlide] = useState<0 | 1>(0);
   const [slide2Loaded, setSlide2Loaded] = useState(false);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [inView, setInView] = useState(true);
   const sectionRef = useRef<HTMLElement>(null);
   const mediaParallaxRef = useRef<HTMLDivElement>(null);
@@ -51,12 +52,20 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
   }, []);
 
   useEffect(() => {
-    if (paused || !inView || reducedMotion || !isBrowserVisualRuntime()) return;
+    if (
+      hoverPaused ||
+      userPaused ||
+      !inView ||
+      reducedMotion ||
+      !isBrowserVisualRuntime()
+    ) {
+      return;
+    }
     const timer = window.setInterval(() => {
       setActiveSlide((prev) => (prev === 0 ? 1 : 0));
     }, 7500);
     return () => window.clearInterval(timer);
-  }, [paused, inView, reducedMotion]);
+  }, [hoverPaused, userPaused, inView, reducedMotion]);
 
   // Choreographed Hero entrance + scroll media depth parallax
   useEffect(() => {
@@ -122,10 +131,11 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
     return () => ctx.revert();
   }, [ready, reducedMotion]);
 
-  // Velocity-reactive GSAP infinite ticker ribbon on Slide 2 (only while Hero is visible)
+  // Velocity-reactive GSAP infinite ticker ribbon on Slide 2 (only while Hero is visible & unpaused)
   useEffect(() => {
     if (
       activeSlide !== 1 ||
+      userPaused ||
       !inView ||
       reducedMotion ||
       !isBrowserVisualRuntime()
@@ -163,50 +173,74 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
       marqueeTween.kill();
       gsap.set(track, { clearProps: "transform" });
     };
-  }, [activeSlide, inView, reducedMotion, velocityRef]);
+  }, [activeSlide, userPaused, inView, reducedMotion, velocityRef]);
 
-  const fadeDurationClass = reducedMotion ? "duration-150" : "duration-[650ms]";
+  const slide1 = GYM.images.hero[0];
+  const slide2 = GYM.images.hero[1];
+  const photoTransitionClass = reducedMotion
+    ? "transition-opacity duration-150 ease-[var(--ease-out)]"
+    : "transition-[opacity,transform] duration-[700ms] ease-[var(--ease-out)]";
 
   return (
     <section
       ref={sectionRef}
       id="inicio"
       data-dock-band="obsidian"
-      aria-label="Apresentação VIP Training Academia"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setHoverPaused(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          setPaused(false);
+          setHoverPaused(false);
         }
       }}
       className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[var(--surface-obsidian)] pb-28 pt-16"
     >
-      {/* Full-bleed dark editorial photography background with pure CSS opacity crossfade */}
+      {/* Full-bleed dark editorial photography background with subtle opacity + scale crossfade */}
       <div
         ref={mediaParallaxRef}
-        className="pointer-events-none absolute inset-0 will-change-transform"
+        className="pointer-events-none absolute inset-0"
       >
-        <img
-          src={GYM.images.hero[0].src}
-          alt={GYM.images.hero[0].alt}
-          className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[var(--ease-out)] ${fadeDurationClass} ${
-            activeSlide === 0 ? "opacity-100" : "opacity-0"
-          }`}
-        />
-        {(activeSlide === 1 || slide2Loaded) && (
+        <picture>
+          <source srcSet={slide1.webp} type="image/webp" />
           <img
-            src={GYM.images.hero[1].src}
-            alt={GYM.images.hero[1].alt}
-            className={`hero-fade-in absolute inset-0 h-full w-full object-cover object-center transition-opacity ease-[var(--ease-out)] ${fadeDurationClass} ${
-              activeSlide === 1 ? "opacity-100" : "opacity-0"
+            src={slide1.src}
+            alt={slide1.alt}
+            width={slide1.width}
+            height={slide1.height}
+            fetchPriority="high"
+            className={`absolute inset-0 h-full w-full object-cover object-center ${photoTransitionClass} ${
+              activeSlide === 0
+                ? "scale-100 opacity-100"
+                : reducedMotion
+                  ? "opacity-0"
+                  : "scale-[1.03] opacity-0"
             }`}
           />
+        </picture>
+        {(activeSlide === 1 || slide2Loaded) && (
+          <picture>
+            <source srcSet={slide2.webp} type="image/webp" />
+            <img
+              src={slide2.src}
+              alt={slide2.alt}
+              width={slide2.width}
+              height={slide2.height}
+              fetchPriority="low"
+              loading="lazy"
+              className={`hero-fade-in absolute inset-0 h-full w-full object-cover object-center ${photoTransitionClass} ${
+                activeSlide === 1
+                  ? "scale-100 opacity-100"
+                  : reducedMotion
+                    ? "opacity-0"
+                    : "scale-[1.03] opacity-0"
+              }`}
+            />
+          </picture>
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0"
+          className="absolute inset-0 transition-opacity duration-500 ease-[var(--ease-out)]"
           style={{
             background:
               activeSlide === 0
@@ -216,18 +250,19 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
         />
       </div>
 
-      {/* Foreground slide content */}
+      {/* Foreground slide content with subtle entrance transition between slides */}
       {activeSlide === 0 ? (
-        <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8">
+        <div
+          key="hero-slide-0"
+          className={`${slide2Loaded ? "hero-slide-enter " : ""}forced-colors-plate relative z-10 mx-auto flex w-full max-w-6xl flex-col items-center px-5 text-center sm:px-8`}
+        >
           <h1
             aria-label="SUA MELHOR VERSÃO COMEÇA AQUI"
             className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(4rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]"
           >
             {HERO_LINES.map((line) => (
               <span key={line} className="motion-mask block">
-                <span className="hero-line-inner block will-change-transform">
-                  {line}
-                </span>
+                <span className="hero-line-inner block">{line}</span>
               </span>
             ))}
           </h1>
@@ -266,17 +301,17 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
           </div>
         </div>
       ) : (
-        <div className="relative z-10 flex w-full flex-col justify-center">
+        <div
+          key="hero-slide-1"
+          className="hero-slide-enter relative z-10 flex w-full flex-col justify-center"
+        >
           <h1 className="sr-only">
             VIP Training Academia — Treine todo dia em Cordeiro, RJ
           </h1>
 
           {/* Signature crimson velocity-reactive kinetic ticker ribbon */}
           <div className="w-full overflow-hidden border-y border-black/25 bg-[var(--surface-crimson)] py-3.5 text-[var(--ink-obsidian)] sm:py-5">
-            <div
-              ref={ribbonTrackRef}
-              className="flex w-max will-change-transform"
-            >
+            <div ref={ribbonTrackRef} className="flex w-max">
               <div className="flex shrink-0 items-center">
                 {Array.from({ length: 4 }).map((_, index) => (
                   <span
@@ -300,7 +335,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
             </div>
           </div>
 
-          <div className="mx-auto mt-10 flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-8">
+          <div className="forced-colors-plate mx-auto mt-10 flex w-full max-w-6xl flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-8">
             <div className="max-w-md">
               <p className="font-display text-3xl font-extrabold leading-[0.95] text-[var(--ink-primary)] sm:text-5xl">
                 RUA JOSÉ CARLOS BOARETO, 50 · SEG A SÁB
@@ -328,7 +363,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
         </div>
       )}
 
-      {/* Phive-style 2-bar bottom slide switcher cleared cleanly above the floating dock */}
+      {/* 2-bar slide switcher + visible WCAG 2.2.2 Pause/Play control cleared above the dock */}
       <div
         role="group"
         aria-label="Alternar destaque da capa"
@@ -355,6 +390,25 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
             </button>
           );
         })}
+
+        <button
+          type="button"
+          onClick={() => setUserPaused((prev) => !prev)}
+          aria-label={
+            userPaused
+              ? "Retomar apresentação da capa"
+              : "Pausar apresentação da capa"
+          }
+          className="group ml-1 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center text-[var(--ink-primary)] hover:text-[var(--accent-crimson)]"
+        >
+          <span className="pressable inline-flex h-7 w-7 items-center justify-center border border-white/30 bg-[var(--surface-obsidian)]/75 group-hover:border-white/65">
+            {userPaused ? (
+              <Play className="h-3.5 w-3.5" aria-hidden="true" />
+            ) : (
+              <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+          </span>
+        </button>
       </div>
     </section>
   );

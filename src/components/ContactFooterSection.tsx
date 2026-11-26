@@ -267,16 +267,21 @@ export function ContactFooterSection({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={badge.label}
-                className={`footer-social-badge hover-circle-zoom pressable group relative flex aspect-square w-full max-w-[172px] items-center justify-center overflow-hidden rounded-full border-2 border-black/30 bg-[var(--surface-obsidian)] will-change-transform ${
+                className={`footer-social-badge hover-circle-zoom pressable group relative flex aspect-square w-full max-w-[172px] items-center justify-center overflow-hidden rounded-full border-2 border-black/30 bg-[var(--surface-obsidian)] ${
                   index % 2 === 1 ? "sm:mt-10" : ""
                 }`}
               >
-                <img
-                  src={badge.image.src}
-                  alt={badge.image.alt}
-                  loading="lazy"
-                  className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-200 group-hover:opacity-90"
-                />
+                <picture>
+                  <source srcSet={badge.image.webp} type="image/webp" />
+                  <img
+                    src={badge.image.src}
+                    alt={badge.image.alt}
+                    width={badge.image.width}
+                    height={badge.image.height}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover opacity-70 transition-opacity duration-200 group-hover:opacity-90"
+                  />
+                </picture>
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 bg-black/35"

@@ -196,7 +196,7 @@ export function FloatingDock({
             data-state={animState}
             onClick={() => closeDrawer(true)}
             aria-hidden="true"
-            className="overlay-backdrop fixed inset-0 bg-black/72 backdrop-blur-[2px] pointer-events-auto"
+            className="overlay-backdrop fixed inset-0 overflow-hidden overscroll-contain bg-black/72 backdrop-blur-[2px] pointer-events-auto"
           />
 
           {/* Flush 0px-seam monolith column snapping straight up out of the bottom dock */}
@@ -205,8 +205,8 @@ export function FloatingDock({
             id="navegacao-principal"
             data-state={animState}
             data-lenis-prevent
-            aria-label="Navegação principal"
-            className="dock-monolith relative z-10 max-h-[calc(100svh-88px)] w-full max-w-[340px] overflow-x-hidden overflow-y-auto border border-b-0 border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] shadow-[0_-24px_64px_rgba(0,0,0,0.75)] pointer-events-auto"
+            aria-label="Principal"
+            className="dock-monolith relative z-10 max-h-[calc(100svh-88px)] w-full max-w-[340px] overflow-x-hidden overflow-y-auto overscroll-contain border border-b-0 border-white/15 bg-[var(--surface-obsidian)] text-[var(--ink-primary)] shadow-[0_-24px_64px_rgba(0,0,0,0.75)] pointer-events-auto"
           >
             {/* Row 0: Slim top city strip (mirrors Phive's slim top header bar) */}
             <div className="relative flex items-center justify-center gap-3 px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--ink-secondary)]">

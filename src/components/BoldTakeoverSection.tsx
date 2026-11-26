@@ -463,7 +463,6 @@ export function BoldTakeoverSection() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Treino forte na VIP Training"
       className="relative overflow-x-clip bg-[var(--surface-crimson)] text-[var(--ink-obsidian)]"
     >
       {/* Crimson smash impact typography stage */}
@@ -474,7 +473,7 @@ export function BoldTakeoverSection() {
       >
         <div
           ref={stageShakeRef}
-          className="relative mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center will-change-transform"
+          className="relative mx-auto flex w-full max-w-[1440px] flex-col items-center justify-center"
         >
           {/* Decorative SVG collision shockwaves, seam flash & ballistic particles */}
           <svg
@@ -529,21 +528,21 @@ export function BoldTakeoverSection() {
 
           <span
             ref={treinoRef}
-            className="font-display relative z-10 block select-none text-center text-[clamp(5.8rem,22vw,18rem)] font-black leading-[0.76] tracking-[-0.03em] text-[var(--ink-obsidian)] will-change-transform"
+            className="font-display relative z-10 block select-none text-center text-[clamp(5.8rem,22vw,18rem)] font-black leading-[0.76] tracking-[-0.03em] text-[var(--ink-obsidian)]"
           >
             TREINO
           </span>
 
           <span
             ref={vemRef}
-            className="font-script pointer-events-none relative z-30 -my-6 -rotate-6 select-none text-[clamp(3.6rem,11vw,8.6rem)] leading-none text-[var(--ink-primary)] drop-shadow-[0_8px_28px_rgba(9,9,11,0.42)] will-change-transform sm:-my-10"
+            className="font-script pointer-events-none relative z-30 -my-6 -rotate-6 select-none text-[clamp(3.6rem,11vw,8.6rem)] leading-none text-[var(--ink-primary)] drop-shadow-[0_8px_28px_rgba(9,9,11,0.42)] sm:-my-10"
           >
             Vem
           </span>
 
           <span
             ref={forteRef}
-            className="font-display relative z-10 block select-none text-center text-[clamp(5.4rem,20.5vw,17rem)] font-black leading-[0.76] tracking-[-0.03em] text-[var(--ink-obsidian)] will-change-transform"
+            className="font-display relative z-10 block select-none text-center text-[clamp(5.4rem,20.5vw,17rem)] font-black leading-[0.76] tracking-[-0.03em] text-[var(--ink-obsidian)]"
           >
             FORTE
           </span>
@@ -556,13 +555,18 @@ export function BoldTakeoverSection() {
         data-dock-band="obsidian"
         className="relative h-[44svh] min-h-[260px] w-full overflow-hidden sm:h-[58svh]"
       >
-        <img
-          ref={bleedImgRef}
-          src={GYM.images.takeoverBleed.src}
-          alt={GYM.images.takeoverBleed.alt}
-          loading="lazy"
-          className="h-full w-full object-cover object-center will-change-transform"
-        />
+        <picture>
+          <source srcSet={GYM.images.takeoverBleed.webp} type="image/webp" />
+          <img
+            ref={bleedImgRef}
+            src={GYM.images.takeoverBleed.src}
+            alt={GYM.images.takeoverBleed.alt}
+            width={GYM.images.takeoverBleed.width}
+            height={GYM.images.takeoverBleed.height}
+            loading="lazy"
+            className="h-full w-full object-cover object-center"
+          />
+        </picture>
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"

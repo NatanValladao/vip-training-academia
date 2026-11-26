@@ -75,7 +75,7 @@ export function App() {
           Pular para o conteúdo
         </a>
 
-        <main id="conteudo">
+        <main id="conteudo" tabIndex={-1}>
           <HeroSection
             ready={introReady}
             onOpenBooking={() => openBooking()}

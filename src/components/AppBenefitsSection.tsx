@@ -125,7 +125,6 @@ export function AppBenefitsSection({
       ref={sectionRef}
       id="app"
       data-dock-band="obsidian"
-      aria-labelledby="app-heading"
       className="relative overflow-hidden border-t border-[var(--border-hairline)] py-24 sm:py-36"
       style={{
         background:
@@ -192,12 +191,17 @@ export function AppBenefitsSection({
         {/* Right sculptural dark backdrop + Tecnofit smartphone UI plinth */}
         <div className="relative lg:col-span-7">
           <div className="app-plinth relative overflow-hidden border border-[var(--border-hairline)] bg-[var(--surface-elevated)] p-6 sm:p-10 lg:p-12">
-            <img
-              src={GYM.images.appBackdrop.src}
-              alt={GYM.images.appBackdrop.alt}
-              loading="lazy"
-              className="app-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 will-change-transform"
-            />
+            <picture>
+              <source srcSet={GYM.images.appBackdrop.webp} type="image/webp" />
+              <img
+                src={GYM.images.appBackdrop.src}
+                alt={GYM.images.appBackdrop.alt}
+                width={GYM.images.appBackdrop.width}
+                height={GYM.images.appBackdrop.height}
+                loading="lazy"
+                className="app-bg-img pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35"
+              />
+            </picture>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[var(--surface-obsidian)]/90 via-[var(--surface-obsidian)]/55 to-[var(--surface-crimson-deep)]/25"
@@ -232,7 +236,7 @@ export function AppBenefitsSection({
             </svg>
 
             {/* Realistic dark-mode smartphone showcase */}
-            <div className="app-phone-card relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)] will-change-transform">
+            <div className="app-phone-card relative z-10 mx-auto w-full max-w-[330px] border border-white/20 bg-[var(--surface-obsidian)] p-5 shadow-[0_28px_60px_rgba(0,0,0,0.75)]">
               <div className="flex items-center justify-between border-b border-[var(--border-hairline)] pb-3.5">
                 <BrandMark variant="brand" />
                 <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--ink-secondary)]">
