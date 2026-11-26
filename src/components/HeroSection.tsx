@@ -271,7 +271,7 @@ export function HeroSection({ onOpenBooking, ready = true }: HeroSectionProps) {
           >
             <h1
               aria-label="SUA MELHOR VERSÃO COMEÇA AQUI"
-              className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(3.6rem,11.5vw,9.6rem)] font-black leading-[0.86] text-[var(--ink-primary)]"
+              className="font-display flex max-w-[14ch] flex-col items-center text-balance text-[clamp(3.4rem,9.2vw,8.2rem)] font-black leading-[1.04] text-[var(--ink-primary)]"
             >
               {HERO_LINES.map((line) => (
                 <span key={line} className="motion-mask block">
